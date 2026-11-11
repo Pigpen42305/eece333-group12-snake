@@ -2,12 +2,14 @@
 
 import display_driver_types::*;
 
+import Color::Color;
+
 /*
 DOCS: Display Driver
 
 NOTE(ports, inputs):
 - `Seq seq`
-- `logic [5:0] color [0:2]`
+- `Color color`
 - `logic color_valid`
 - `Region region`
 - `logic start_write`
@@ -19,7 +21,7 @@ NOTE(ports, outputs):
 */
 module display_driver (
         input Seq seq,
-        input logic [5:0] color [0:2], // red, green, blue from 0-63 - color of pixel at row, col
+        input Color color, // red, green, blue from 0-63 - color of pixel at row, col
         input logic color_valid,
         input Region region, // Region to write, inclusive
         input logic start_write, // Start write seqeuence
@@ -61,7 +63,7 @@ module display_driver (
         '{8'h2C, 0} /*RAMWR*/
     };
     DisplayWord pixel_words [0:2];
-    assign pixel_words = '{'{{color[0], 2'b0}, 1}, '{{color[1], 2'b0}, 1}, '{{color[2], 2'b0}, 1}};
+    assign pixel_words = '{'{{color.rgb.red, 2'b0}, 1}, '{{color.rgb.green, 2'b0}, 1}, '{{color.rgb.blue, 2'b0}, 1}};
 
 
     logic unsigned [DELAY_COUNTER_BITS-1:0] delay_counter;

@@ -64,11 +64,28 @@ typedef struct packed {
     logic unsigned mute;
 } Volume;
 
+/*
+DOCS: A package for Color, the packed union.
+
+INFO: To use this package like a class with static methods: `import Color::Color;`
+*/
 package Color;
+    // DOCS: A single color channel value for a pixel.
     typedef logic [5:0] ColorComponent;
+
+    /*
+    DOCS: A single pixel's full color value.
+
+    NOTE: This is just the red + green + blue ColorComponents.
+    */
     typedef logic [17:0] ColorBits;
+
+    // DOCS: A packed union representing a pixel's full color value.
     typedef union packed {
+        // DOCS: The full color as one 18-bit value.
         ColorBits raw;
+
+        // DOCS: The full color as a packed structure of 3 6-bit values.
         struct packed {
             ColorComponent red;
             ColorComponent green;
@@ -76,31 +93,78 @@ package Color;
         } rgb;
     } Color;
 
+    // DOCS: A function for defining a Color with a 18-bit value.
     function Color color_from_raw(ColorBits raw);
         color_from_raw.raw = raw;
     endfunction
 
+    // DOCS: A function for defining a Color with 3 6-bit values.
     function Color color_from_rgb(ColorComponent r, g, b);
-    color_from_rgb.rgb = '{ red: r, green: g, blue: b };
-endfunction
+        color_from_rgb.rgb = '{ red: r, green: g, blue: b };
+    endfunction
 endpackage
 
+// DOCS: A package for types related to coordinates.
 package coord;
+    /*
+    DOCS: A tile's column.
+
+    SAFETY: Must be in the range `0..=19`.
+    */
     typedef logic [8:4] TileX;
+
+    /*
+    DOCS: A tile's row.
+
+    SAFETY: Must be in the range `0..=14`.
+    */
     typedef logic [7:4] TileY;
+
+    // DOCS: A pixel's row or column within a tile.
     typedef logic [3:0] Pixel;
 
+    /*
+    DOCS: A packed structure representing a pixel's
+          horizontal position.
+
+    SAFETY(tile): Must be a valid `coord::TileX`.
+    */
     typedef struct packed {
         TileX tile;
         Pixel pixel;
     } CoordX;
 
+    /*
+    DOCS: A packed structure representing a pixel's
+          vertical position.
+
+    SAFETY(tile): Must be a valid `coord::TileY`.
+    */
     typedef struct packed {
         TileY tile;
         Pixel pixel;
     } CoordY;
 
+    /*
+    DOCS: A packed union representing a pixel's
+          horizontal/vertical position.
+
+    SAFETY: See union fields.
+    */
     typedef union packed {
+        /*
+        DOCS: A pixel's coordinate as the raw 9-bit value.
+
+        IMPORTANT: Use `coord` functions to define `coord::Coord` values!
+
+        SAFETY(raw): Varies by the view being used.
+
+        SAFETY(x): `raw[8:4]` must be a valid `coord::TileX`.
+
+        SAFETY(y):
+        - `raw[8]` should be `1'bX`.
+        - `raw[7:4]` must be a valid `coord::TileY`.
+        */
         logic [8:0] raw;
         CoordX x;
         struct packed {
@@ -109,65 +173,187 @@ package coord;
         } y;
     } Coord;
 
+    /*
+    DOCS: Define a new `coord::Coord` for the row of a pixel.
+
+    SAFETY(tile): Must be a valid `coord::TileY`.
+    */
     function Coord new_y(TileY tile, Pixel pixel);
         new_y.y = '{ 1'bx, '{ tile, pixel } };
     endfunction
 
+    /*
+    DOCS: Define a new `coord::Coord` for the column of a pixel.
+
+    SAFETY(tile): Must be a valid `coord::TileX`.
+    */
     function Coord new_x(TileX tile, Pixel pixel);
         new_x.x = '{ tile, pixel };
     endfunction
 
+    /*
+    DOCS: Define a new `coord::Coord` for the row of a pixel, from a raw 8-bit value.
+
+    SAFETY: `raw[7:4]` must be a valid `coord::TileY`.
+    */
     function Coord new_y_raw(logic [7:0] raw);
         new_y_raw.raw = { 1'bx, raw };
     endfunction
 
+    /*
+    DOCS: Define a new `coord::Coord` for the column of a pixel, from a raw 9-bit value.
+
+    SAFETY: `raw[8:4]` must be a valid `coord::TileX`.
+    */
     function Coord new_x_raw(logic [8:0] raw);
         new_x_raw.raw = raw;
     endfunction
 
+    /*
+    DOCS: Use the `coord::CoordX` field of a `coord::Coord`.
+
+    SAFETY: The input should represent the horizontal coordinate!
+    */
     function CoordX coord_x(Coord value);
         coord_x = value.x;
     endfunction
 
+    /*
+    DOCS: Use the `coord::CoordY` subfield of a `coord::Coord`.
+
+    SAFETY: The input should represent the vertical coordinate!
+    */
     function CoordY coord_y(Coord value);
         coord_y = value.y.coord;
     endfunction
 
+    /*
+    DOCS: Use the `coord::TileX` subfield of a `coord::Coord`.
+
+    SAFETY: The input should represent the horizontal coordinate!
+    */
     function TileX tile_x(Coord value);
         tile_x = value.x.tile;
     endfunction
 
+    /*
+    DOCS: Use the `coord::TileY` subfield of a `coord::Coord`.
+
+    SAFETY: The input should represent the vertical coordinate!
+    */
     function TileY tile_y(Coord value);
         tile_y = value.y.coord.tile;
     endfunction
 
+    // DOCS: Use the `coord::Pixel` subfield of a `coord::Coord`.
     function Pixel pixel(Coord value);
         pixel = value.x.pixel;
     endfunction
 
+    /*
+    DOCS: A structure representing a grid position.
+
+    SAFETY(x): Must be a valid `coord::TileX`.
+
+    SAFETY(y): Must be a valid `coord::TileY`.
+    */
     typedef struct {
-        // INFO: Tile x, 0-19 (col[8:4])
         coord::TileX x;
-        // INFO: Tile y, 0-14 (row[7:4])
         coord::TileY y;
     } Tile;
 endpackage
 
+/*
+DOCS: A package for TileCode, the enumeration.
+
+Similar to Rust's syntax for enums:
+
+```rust
+mod enum_module {
+    pub enum TileCode {
+        Empty = 0b00,
+        Wall = 0b10,
+        Target = 0b11,
+        Undefined = 0b01,
+    }
+}
+
+// USAGE
+fn main() {
+    {
+        use enum_module::TileCode;
+
+        // Using the type and the variants by `Type::Variant`
+        const EMPTY: TileCode = TileCode::Empty;
+        const WALL: TileCode = TileCode::Wall;
+        const TARGET: TileCode = TileCode::Target;
+    }
+
+    {
+        use enum_module::TileCode;
+        use TileCode::{Empty, Wall, Target};
+
+        // Using the type, and importing the variants too
+        const EMPTY: TileCode = Empty;
+        const WALL: TileCode = Wall;
+        const TARGET: TileCode = Target;
+    }
+
+    {
+        use enum_module::TileCode;
+        use TileCode::*;
+
+        // Using the variants by name alone
+        const EMPTY: TileCode = Empty;
+        const WALL: TileCode = Wall;
+        const TARGET: TileCode = Target;
+    }
+}
+```
+
+Here is the SystemVerilog version of the usage:
+
+```systemverilog
+
+// `TileCode` in `TileCode::` is always the package.
+
+// This allows `TileCode` to refer to `TileCode::TileCode`, the enum.
+import TileCode::TileCode;
+
+module main;
+    // Using the type and variants
+    localparam TileCode EMPTY = TileCode::EMPTY;
+
+    // You can also import the variants
+    import TileCode::WALL;
+    localparam TileCode WALL_ = WALL;
+
+    // And you can even import it all
+    import TileCode::*;
+    localparam TileCode TARGET_ = TARGET;
+endmodule
+```
+
+INFO: This package behaves like a Rust unit enum.
+- Use `import TileCode::TileCode;` for namespaced variants.
+*/
 package TileCode;
+    /*
+    DOCS: The TileCode enumeration.
+
+    SAFETY(UNDEFINED):
+    - This variant should not be used anywhere yet.
+    - Included for completeness.
+    */
     typedef enum logic [1:0] {
-        \TileCode::EMPTY = 2'b00,
-        \TileCode::WALL = 2'b10,
-        \TileCode::TARGET = 2'b11,
-        \TileCode::UNDEFINED = 2'b01
+        EMPTY = 2'b00,
+        WALL = 2'b10,
+        TARGET = 2'b11,
+        UNDEFINED = 2'b01
     } TileCode;
-    static TileCode EMPTY = \TileCode::EMPTY ;
-    static TileCode WALL = \TileCode::WALL ;
-    static TileCode TARGET = \TileCode::TARGET ;
-    static TileCode UNDEFINED = \TileCode::UNDEFINED ;
 endpackage
 
-// col = 0b_00000_0000
-//          tcol  pxcol
+// DOCS: The types used by the `display_driver` module.
 package display_driver_types;
     // TODO: Add DOCS
     typedef logic unsigned [8:0] Coord;
