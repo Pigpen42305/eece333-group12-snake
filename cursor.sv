@@ -1,32 +1,19 @@
 `include "types.sv"
 
 /*
-TODO: Wrap `cur_x` and `cur_y` in a more descriptive type.
+    DOCS: Cursor state module. Sequential.
 
-MAYBE:
-```systemverilog
-// types.sv
-typedef struct packed {
-    logic unsigned [4:0] x;
-    logic unsigned [3:0] y;
-} GridPosition;
-```
-*/
+    INFO:
+    - Inputs:
+      - `Seq seq`
+      - `Joystick joystick`
+    - Outputs:
+      - `logic [4:0] cur_x // 0-19`
+      - `logic [3:0] cur_y // 0-14`
 
-/*
-DOCS: Cursor state module. Sequential.
-
-INFO:
-- Inputs:
-  - `Seq seq`
-  - `Joystick joystick`
-- Outputs:
-  - `logic [4:0] cur_x // 0-19`
-  - `logic [3:0] cur_y // 0-14`
-
-WIP:
-This module only moves a cursor. It is not a complete
-controller yet.
+    WIP:
+    This module only moves a cursor. It is not a complete
+    controller yet.
 */
 module cursor (
         input Seq seq,

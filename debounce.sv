@@ -24,21 +24,21 @@
 `include "types.sv"
 
 /*
-DOCS:
-- Switch Debounce Module
-- Use your system clock for the clock input to produce a
-  synchronous, debounced output
+    DOCS:
+    - Switch Debounce Module
+    - Use your system clock for the clock input to produce a
+      synchronous, debounced output
 
-INFO(parameters):
-- `logic [31:0] DELAY = 160_000 // .01 sec with a 16Mhz clock`
-- `logic [31:0] BIT_WIDTH = 2`
+    INFO(parameters):
+    - `logic [31:0] DELAY = 160_000 // .01 sec with a 16Mhz clock`
+    - `logic [31:0] BIT_WIDTH = 2`
 
-INFO(ports):
-- Inputs:
-  - `Seq seq`
-  - `logic [BIT_WIDTH - 1:0] noisy`
-- Outputs:
-  - `logic [BIT_WIDTH - 1:0] clean`
+    INFO(ports):
+    - Inputs:
+      - `Seq seq`
+      - `logic [BIT_WIDTH - 1:0] noisy`
+    - Outputs:
+      - `logic [BIT_WIDTH - 1:0] clean`
 */
 module debounce #(
         parameter logic [31:0] DELAY = 160_000, // .01 sec with a 16Mhz clock
