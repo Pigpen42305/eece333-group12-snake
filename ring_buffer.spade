@@ -1,0 +1,225 @@
+type Address = uint<5>;
+impl Address {
+    /// Add 1 % 20
+    fn inc(self) -> Self {
+        if self == 19 {
+            0
+        } else {
+            self +. 1
+        }
+    }
+
+    /// Subtract % 20
+    ///
+    /// SAFETY:
+    ///   a < 20
+    ///   b <= 20
+    fn sub(self, other: Self) -> Self {
+        if self >= other {
+            self -. other
+        } else {
+            self +. 20 -. other
+        }
+    }
+}
+type TileX = uint<5>;
+type TileY = uint<4>;
+
+
+/// Spade-side Tile structure
+struct Tile {
+    x: TileX,
+    y: TileY,
+}
+impl Default for Tile {
+    fn default() -> Self {
+        Self {
+            x: 0,
+            y: 0,
+        }
+    }
+}
+
+/// Ring buffer operations
+enum Operation {
+    Hold,
+    Push,
+    Extend,
+    Reserved,
+}
+
+
+
+struct BufferContents {
+    inner: [Tile; 20],
+}
+impl Default for BufferContents {
+    fn default() -> Self {
+        Self {
+            inner: [
+                Tile { x: 10, y: 4 },
+                Tile { x: 9, y: 4 },
+                Tile { x: 8, y: 4 },
+            ].concat([default(); 17])
+        }
+    }
+}
+
+/// Update one slot in the buffer
+fn update_slot(
+    entry: (Tile, Address),
+    address: Address,
+    value: Tile,
+    enable: bool,
+) -> Tile {
+    let (old, index) = entry;
+
+    if enable && index == address {
+        value
+    } else {
+        old
+    }
+}
+
+struct Seq {
+    clk: clock,
+    nrst: bool,
+}
+
+
+
+struct Input {
+    op: uint<2>,
+    wtile: Tile,
+    index: Address,
+    rtile: Tile,
+}
+
+struct Output {
+    rvalid: bool,
+    ltile: Tile,
+    lvalid: bool,
+    head: Address,
+    tail: Address,
+    len: Address,
+    full: bool,
+}
+
+/// Ring buffer module
+entity ring_buffer(
+    #[no_mangle] seq: Seq,
+    #[no_mangle] inputs: Input,
+    #[no_mangle] outputs: inv Output,
+) {
+    let Seq { clk, nrst } = seq;
+    let Input { op, wtile, index, rtile } = inputs;
+    
+    let rst = !nrst;
+
+    let do_push = op == 0b01;
+    let do_extend = op == 0b10;
+    
+    decl len;
+    let can_extend = do_extend && len < 20;
+
+    let write_enable = do_push || can_extend;
+
+    decl head;
+    let next_head = head.inc();
+
+    reg(clk) head: Address reset(rst: 2) = {
+        if write_enable {
+            next_head
+        } else {
+            head
+        }
+    };
+
+    reg(clk) tail: Address reset(rst: 0) = {
+        if do_push {
+            tail.inc()
+        } else {
+            tail
+        }
+    };
+
+    reg(clk) len: Address reset(rst: 3) = {
+        if can_extend {
+            len +. 1
+        } else {
+            len
+        }
+    };
+
+    reg(clk) prev: bool reset(rst: false) = {
+        if do_push {
+            true
+        } else if can_extend {
+            false
+        } else {
+            prev
+        }
+    };
+
+    let indices: [Address; 20] = [
+        0, 1, 2, 3, 4,
+        5, 6, 7, 8, 9,
+        10, 11, 12, 13, 14,
+        15, 16, 17, 18, 19,
+    ];
+
+    reg(clk) buffer: BufferContents reset(rst: default()) = {
+        BufferContents {
+            inner: {
+                buffer
+                    .inner
+                    .zip(indices)
+                    .map(fn |entry| {
+                        update_slot(
+                            entry,
+                            next_head,
+                            wtile,
+                            write_enable,
+                        )
+                    })
+            },
+        }
+    };
+
+    reg(clk) removed: Tile reset(rst: default()) = {
+        if do_push {
+            buffer.inner[tail]
+        } else {
+            removed
+        }
+    };
+
+    let valid = index < len;
+
+    let safe_index = {
+        if valid {
+            index
+        } else {
+            0
+        }
+    };
+
+    let address = head.sub(safe_index);
+    let read_tile = buffer.inner[address];
+
+    set outputs = Output {
+        rvalid: valid,
+        ltile: {
+            if valid {
+                rtile
+            } else {
+                default()
+            }
+        },
+        lvalid: prev,
+        head,
+        tail,
+        len,
+        full: len == 20,
+    };
+}
