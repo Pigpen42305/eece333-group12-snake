@@ -3,31 +3,90 @@
 `include "spade-ring_buffer.sv"
 `default_nettype wire
 
+// DOCS: The `RingBufferOp` enumeration.
+package RingBufferOp;
+    // DOCS: An enumeration of `ring_buffer` opcodes.
+    typedef enum logic [1:0] {
+        // DOCS: No-op.
+        HOLD = 2'b00,
+        // DOCS: Push a tile onto the buffer.
+        PUSH = 2'b01,
+        /*
+            DOCS:
+                Push a tile onto the buffer, without
+                popping the last tile.
+        */
+        EXTEND = 2'b10,
+        // WARNING: Do not use!
+        UNDEFINED = 2'b11
+    } RingBufferOp;
+endpackage
+
+import RingBufferOp::RingBufferOp;
+
+// DOCS: Types for the `ring_buffer` module.
 package ring_buffer;
+    /*
+        DOCS: A ring buffer pointer.
+
+        SAFETY: Must be < 20.
+    */
     typedef logic [4:0] Address;
 
+    // DOCS: A length reported by `ring_buffer`.
+    typedef logic [4:0] Length;
+
+    /*
+        DOCS: A packed version of `coord::Tile`.
+
+        SAFETY:
+            See `coord::TileX`, `coord::TileY`,
+            and `coord::Tile`.
+    */
     typedef struct packed {
         coord::TileX x;
         coord::TileY y;
     } Tile;
 
+    // DOCS: Input structure for `ring_buffer`.
     typedef struct packed {
-        logic [1:0] op;
+        // DOCS: A `ring_buffer` operation code.
+        RingBufferOp op;
+        // DOCS: A tile to push onto the ring buffer.
         Tile wtile;
+        // DOCS: An index to read from the ring buffer.
         Address index;
-        Tile rtile;
     } Input;
 
+    // DOCS: Output structure for `ring_buffer`.
     typedef struct packed {
+        /*
+            DOCS: The tile that was read.
+
+            SAFETY: Only valid when `rvalid` is asserted.
+        */
+        Tile rtile;
+        // DOCS: When asserted, `rtile` is valid.
         logic rvalid;
+        /*
+            DOCS: The tile that was just removed.
+
+            SAFETY: Only valid when `lvalid` is asserted.
+        */
         Tile ltile;
+        // DOCS: When asserted, `ltile` is valid.
         logic lvalid;
+        // DOCS: The address of the newest tile.
         Address head;
+        // DOCS: The address of the oldest tile.
         Address tail;
-        Address len;
+        // DOCS: The number of tiles in the buffer.
+        Length len;
+        // DOCS: When asserted, the buffer is full.
         logic full;
     } Output;
 endpackage
+
 
 /*
     DOCS:

@@ -22,6 +22,7 @@ impl Address {
         }
     }
 }
+type Length = uint<5>;
 type TileX = uint<5>;
 type TileY = uint<4>;
 
@@ -92,16 +93,16 @@ struct Input {
     op: uint<2>,
     wtile: Tile,
     index: Address,
-    rtile: Tile,
 }
 
 struct Output {
+    rtile: Tile,
     rvalid: bool,
     ltile: Tile,
     lvalid: bool,
     head: Address,
     tail: Address,
-    len: Address,
+    len: Length,
     full: bool,
 }
 
@@ -112,13 +113,13 @@ entity ring_buffer(
     #[no_mangle] outputs: inv Output,
 ) {
     let Seq { clk, nrst } = seq;
-    let Input { op, wtile, index, rtile } = inputs;
-    
+    let Input { op, wtile, index } = inputs;
+
     let rst = !nrst;
 
     let do_push = op == 0b01;
     let do_extend = op == 0b10;
-    
+
     decl len;
     let can_extend = do_extend && len < 20;
 
@@ -208,14 +209,9 @@ entity ring_buffer(
     let read_tile = buffer.inner[address];
 
     set outputs = Output {
+        rtile: if valid { read_tile } else { default() },
         rvalid: valid,
-        ltile: {
-            if valid {
-                rtile
-            } else {
-                default()
-            }
-        },
+        ltile: if prev { removed } else { default() },
         lvalid: prev,
         head,
         tail,
