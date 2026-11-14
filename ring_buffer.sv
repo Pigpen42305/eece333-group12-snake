@@ -89,13 +89,30 @@ endpackage
 
 
 /*
-    DOCS:
-        Wrapper for `spade-ring_buffer.sv`.
-        Wraps the Spade's compiler output.
+    DOCS: A sequential ring buffer for the snake.
+
+    INFO:
+    - Stores tiles in insertion order.
+    - Index 0 is the newest tile.
+
+    NOTE:
+    - This is a wrapper for `spade-ring_buffer.sv`.
+    - Wraps the Spade's compiler output.
 
     IMPORTANT:
         Source code can be found in `ring_buffer.spade`.
 
+    INFO(inputs.op):
+    - `RingBufferOp::HOLD`: Hold the current state.
+    - `RingBufferOp::PUSH`: Push a tile, and advance head and
+      tail.
+    - `RingBufferOp::EXTEND`: Same as above, but len is
+      advanced, not tail.
+    - `RingBufferOp::UNDEFINED`: Same as `RingBufferOp::HOLD`.
+
+    INFO(inputs): See `ring_buffer::Input`.
+
+    INFO(outputs): See `ring_buffer::Output`.
 */
 module ring_buffer(
         input Seq seq,
