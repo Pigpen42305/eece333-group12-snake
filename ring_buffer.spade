@@ -22,10 +22,10 @@ impl Address {
         }
     }
 }
+
 type Length = uint<5>;
 type TileX = uint<5>;
 type TileY = uint<4>;
-
 
 /// Spade-side Tile structure
 struct Tile {
@@ -40,16 +40,6 @@ impl Default for Tile {
         }
     }
 }
-
-/// Ring buffer operations
-enum Operation {
-    Hold,
-    Push,
-    Extend,
-    Reserved,
-}
-
-
 
 struct BufferContents {
     inner: [Tile; 20],
@@ -86,8 +76,6 @@ struct Seq {
     clk: clock,
     nrst: bool,
 }
-
-
 
 struct Input {
     op: uint<2>,
@@ -144,7 +132,7 @@ entity ring_buffer(
         }
     };
 
-    reg(clk) len: Address reset(rst: 3) = {
+    reg(clk) len: Length reset(rst: 3) = {
         if can_extend {
             len +. 1
         } else {

@@ -87,7 +87,6 @@ package ring_buffer;
     } Output;
 endpackage
 
-
 /*
     DOCS: A sequential ring buffer for the snake.
 
