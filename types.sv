@@ -12,9 +12,9 @@
 /*
     DOCS: The joystick's pins.
 
-    SAFETY:
-    - These signals are active `HIGH`.
-    - Excluding `center`, all values are expected to be pulses
+    NOTE: These signals are level signals.
+
+    SAFETY: These signals are active `HIGH`.
 
     IMPORTANT:
     - `TOP` expects active `LOW`.

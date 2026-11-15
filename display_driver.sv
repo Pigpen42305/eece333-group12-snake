@@ -155,7 +155,7 @@ module display_driver (
                     if (start_write) begin
                         word_counter <= 0;
                         state <= WRITE_HEADER_WORDS;
-                        location = region.start;
+                        location <= region.start;
                     end
                 end
                 WRITE_HEADER_WORDS: begin

@@ -1,18 +1,3 @@
-// EECE 333 Lab 5 - tile_renderer (STARTER FILE: fill in the TODOs)
-//
-// The display driver asks for the color of one pixel at a time.
-// This module answers, combinationally, from:
-//   row, col     - the pixel being drawn
-//   code         - what is in that pixel's tile (from tile_rom)
-//   cursor_here  - 1 if the cursor is in that pixel's tile
-//
-// Keep the module name and ports exactly as given.
-
-//
-// col = 0b_00000_0000
-//          tcol  pxcol
-// row = 0b_X_0000_0000
-//            trow pxrow
 `include "types.sv"
 
 import coord::Coord;

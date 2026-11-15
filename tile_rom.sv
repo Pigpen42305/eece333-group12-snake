@@ -3,6 +3,7 @@
 import coord::Tile;
 import TileCode::TileCode;
 
+// IMPORTANT: Deprecated module
 module tile_rom (
         input Tile tile,
         output TileCode code
