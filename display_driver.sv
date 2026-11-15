@@ -17,7 +17,7 @@ import Color::Color;
     NOTE(ports, outputs):
     - `Position location`
     - `logic ready`
-    - `DisplayInterface display`
+    - `Display display`
 */
 module display_driver (
         input Seq seq,
@@ -27,7 +27,7 @@ module display_driver (
         input logic start_write, // Start write seqeuence
         output Position location, // Location of next pixel
         output logic ready, // Ready to start a new write
-        output DisplayInterface display
+        output Display display
     );
 
     assign display.backlight = 1;

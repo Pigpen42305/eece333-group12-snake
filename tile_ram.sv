@@ -54,7 +54,7 @@ module tile_ram(
         input tile_ram::Input in,
         output tile_ram::Output out
     );
-    TileCode [19:0] [14:0] ram;
+    TileCode [14:0] [19:0] ram;
 
     logic rv, wv;
 

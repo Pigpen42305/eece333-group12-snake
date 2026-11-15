@@ -12,7 +12,7 @@ module tile_renderer (
         output Color    color
     );
 
-    localparam Color C_CURSOR = Color::color_from_rgb(6'd63, 6'd63, 6'd0);    // yellow
+    localparam Color C_HEAD = Color::color_from_rgb(6'd63, 6'd63, 6'd0);    // yellow
     localparam Color C_GRID   = Color::color_from_rgb(6'd0,  6'd24, 6'd0);    // dark green
     localparam Color C_WALL   = Color::color_from_rgb(6'd32, 6'd32, 6'd32);   // gray
     localparam Color C_TARGET = Color::color_from_rgb(6'd63, 6'd0,  6'd0);    // red
@@ -32,7 +32,7 @@ module tile_renderer (
         cy = py > 4'd4 && py <= 4'd11;
 
         if (cursor_here)
-            color = C_CURSOR;
+            color = C_HEAD;
         else if (px == 4'b0 || py == 4'b0)
             color = C_GRID;
         else if (code == TileCode::WALL)
