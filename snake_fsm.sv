@@ -194,7 +194,8 @@ module snake_fsm_v3 (
     always_comb begin
         map_in.rtile = new_head;
         map_in.wtile = new_head;
-        map_in.in = TileCode::UNDEFINED;
+        map_in.in = TileCode::EMPTY;
+        map_in.write_enable = 1'b0;
 
         ring_in.op = RingBufferOp::HOLD;
         ring_in.wtile = '{ x: new_head.x, y: new_head.y };
@@ -207,11 +208,13 @@ module snake_fsm_v3 (
                 ring_clear = 1'b1;
                 map_in.wtile = clear_pos;
                 map_in.in = TileCode::EMPTY;
+                map_in.write_enable = 1'b1;
             end
 
             DRAW_START_SNAKE: begin
                 map_in.wtile = '{ x: 5'd8 + segment, y: 4'd7 };
-                map_in.in = TileCode::WALL;
+                map_in.in = (segment == 2'd2) ? TileCode::HEAD : TileCode::WALL;
+                map_in.write_enable = 1'b1;
                 ring_in.op = RingBufferOp::EXTEND;
                 ring_in.wtile = '{ x: 5'd8 + segment, y: 4'd7 };
             end
@@ -222,16 +225,19 @@ module snake_fsm_v3 (
             ERASE_TAIL: begin
                 map_in.wtile = old_tail;
                 map_in.in = TileCode::EMPTY;
+                map_in.write_enable = 1'b1;
             end
 
             OLD_HEAD_TO_BODY: begin
                 map_in.wtile = head;
                 map_in.in = TileCode::WALL;
+                map_in.write_enable = 1'b1;
             end
 
             DRAW_NEW_HEAD: begin
                 map_in.wtile = new_head;
-                map_in.in = TileCode::WALL;
+                map_in.in = TileCode::HEAD;
+                map_in.write_enable = 1'b1;
                 ring_in.wtile = '{ x: new_head.x, y: new_head.y };
                 ring_in.op = RingBufferOp::PUSH;
             end
