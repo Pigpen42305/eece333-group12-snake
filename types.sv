@@ -340,10 +340,10 @@ endpackage
 package TileCode;
     // DOCS: The TileCode enumeration.
     typedef enum logic [1:0] {
-        UNDEFINED = 2'b00,
-        EMPTY = 2'b01,
-        WALL = 2'b10,
-        TARGET = 2'b11
+        EMPTY = 2'b00,
+        HEAD = 2'b01,
+        TARGET = 2'b11,
+        WALL = 2'b10
     } TileCode;
 endpackage
 

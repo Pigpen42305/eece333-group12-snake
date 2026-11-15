@@ -7,6 +7,7 @@ package tile_ram;
         coord::Tile rtile;
         coord::Tile wtile;
         TileCode in;
+        logic write_enable;
     } Input;
 
     typedef struct {
@@ -27,6 +28,8 @@ endpackage
 
     INFO(in): Input data to write into `wtile`, if `wtile` is valid.
 
+    INFO(write_enable): When asserted, a write is attempted.
+
     INFO(out): Output data read from `rtile`, if `rtile` is valid.
 
     INFO(now): Output data read from `rtile`, if `rtile` is valid.
@@ -34,8 +37,8 @@ endpackage
     INFO(fault):
     - Asserted when:
       - `rtile` is invalid.
-      - `wtile` is invalid while `in` is not `TileCode::UNDEFINED`.
-    - If `rtile` is invalid, `out` is set to `TileCode::UNDEFINED`.
+      - `wtile` is invalid while `write_enable` is asserted.
+    - If `rtile` is invalid, `out` is set to `TileCode::EMPTY`.
     - When `wtile` is invalid, no write occurs.
 
     IMPORTANT(out, now):
@@ -53,31 +56,29 @@ module tile_ram(
     );
     TileCode [19:0] [14:0] ram;
 
-    logic rv, wv, we;
+    logic rv, wv;
 
     validate_tile validate_read (.tile(in.rtile), .valid(rv));
     validate_tile validate_write (.tile(in.wtile), .valid(wv));
 
-    assign we = in.in !== TileCode::UNDEFINED;
-
     always_ff @(posedge seq.clk) begin
         if (!seq.nrst) begin
             ram <= '0;
-            out.out <= TileCode::UNDEFINED;
+            out.out <= TileCode::EMPTY;
         end
         else begin
-            if (we && wv) ram[in.wtile.y][in.wtile.x] <= in.in;
+            if (in.write_enable && wv) ram[in.wtile.y][in.wtile.x] <= in.in;
             else ram <= ram;
 
             if (rv) out.out <= ram[in.rtile.y][in.rtile.x];
-            else out.out <= TileCode::UNDEFINED;
+            else out.out <= TileCode::EMPTY;
         end
     end
 
     always_comb begin
-        out.fault = (we && !wv) || !rv;
-        if (we && wv && in.rtile === in.wtile) out.now = in.in;
+        out.fault = (in.write_enable && !wv) || !rv;
+        if (in.write_enable && wv && in.rtile === in.wtile) out.now = in.in;
         else if (rv) out.now = ram[in.rtile.y][in.rtile.x];
-        else out.now = TileCode::UNDEFINED;
+        else out.now = TileCode::EMPTY;
     end
 endmodule
