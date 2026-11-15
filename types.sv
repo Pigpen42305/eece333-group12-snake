@@ -65,6 +65,343 @@ typedef struct packed {
 } Volume;
 
 /*
+    DOCS: LCD display interface.
+
+    TODO: Add field documentation.
+*/
+package Display;
+    typedef struct {
+        logic tearing_effect;
+    } Input;
+
+    typedef struct {
+        logic [7:0] data_bus;
+        // DOCS: write clock
+        logic wrx;
+        // DOCS: data/command select
+        logic dcx;
+        // DOCS: chip select
+        logic csx;
+        // DOCS: reset, active low
+        logic resx;
+        logic backlight;
+    } Output;
+endpackage
+
+/*
+    DOCS: Audio codec interface.
+
+    TODO: Add field documentation.
+*/
+package Audio;
+    // NOTE(usage): `input Audio::Input`
+    typedef struct packed {
+        struct packed {
+            logic frame_sync;
+            logic bit_clk;
+        } codec;
+    } Input;
+
+    // NOTE(usage): `inout wire Audio::Inout`
+    typedef struct packed {
+        struct packed {
+            logic sda;
+        } i2c;
+    } Inout;
+
+    // NOTE(usage): `output Audio::Output`
+    typedef struct packed {
+        struct packed {
+            logic scl;
+        } i2c;
+        struct packed {
+            logic dac_in;
+        } codec;
+    } Output;
+endpackage
+
+/*
+    DOCS: The 8-digit 7-segment display interface.
+*/
+typedef struct packed {
+    SegmentValue::Segments segments;
+    DigitSelect::DigitSelect select;
+} SevenSeg;
+
+package SegmentValue;
+    typedef struct packed {
+        logic top;
+        logic upper_right;
+        logic lower_right;
+        logic bottom;
+        logic lower_left;
+        logic upper_left;
+        logic middle;
+        logic point;
+    } SegmentBits;
+    typedef struct packed {
+        logic a;
+        logic b;
+        logic c;
+        logic d;
+        logic e;
+        logic f;
+        logic g;
+        logic dp;
+    } SegmentLetters;
+    typedef union packed {
+        SegmentBits segments;
+        SegmentLetters letters;
+        logic [7:0] raw;
+    } Segments;
+
+    localparam Segments PAT_0 = Segments'(
+        SegmentLetters'{
+            a: 1,
+            b: 1,
+            c: 1,
+            d: 1,
+            e: 1,
+            f: 1,
+            g: 0,
+            dp: 0
+        }
+    );
+    localparam Segments PAT_1 = Segments'(
+        SegmentLetters'{
+            a: 0,
+            b: 1,
+            c: 1,
+            d: 0,
+            e: 0,
+            f: 0,
+            g: 0,
+            dp: 0
+        }
+    );
+    localparam Segments PAT_2 = Segments'(
+        SegmentLetters'{
+            a: 1,
+            b: 1,
+            c: 0,
+            d: 1,
+            e: 1,
+            f: 0,
+            g: 1,
+            dp: 0
+        }
+    );
+    localparam Segments PAT_3 = Segments'(
+        SegmentLetters'{
+            a: 1,
+            b: 1,
+            c: 1,
+            d: 1,
+            e: 0,
+            f: 0,
+            g: 1,
+            dp: 0
+        }
+    );
+    localparam Segments PAT_4 = Segments'(
+        SegmentLetters'{
+            a: 0,
+            b: 1,
+            c: 1,
+            d: 0,
+            e: 0,
+            f: 1,
+            g: 1,
+            dp: 0
+        }
+    );
+    localparam Segments PAT_5 = Segments'(
+        SegmentLetters'{
+            a: 1,
+            b: 0,
+            c: 1,
+            d: 1,
+            e: 0,
+            f: 1,
+            g: 1,
+            dp: 0
+        }
+    );
+    localparam Segments PAT_6 = Segments'(
+        SegmentLetters'{
+            a: 1,
+            b: 0,
+            c: 1,
+            d: 1,
+            e: 1,
+            f: 1,
+            g: 1,
+            dp: 0
+        }
+    );
+    localparam Segments PAT_7 = Segments'(
+        SegmentLetters'{
+            a: 1,
+            b: 1,
+            c: 1,
+            d: 0,
+            e: 0,
+            f: 0,
+            g: 0,
+            dp: 0
+        }
+    );
+    localparam Segments PAT_8 = Segments'(
+        SegmentLetters'{
+            a: 1,
+            b: 1,
+            c: 1,
+            d: 1,
+            e: 1,
+            f: 1,
+            g: 1,
+            dp: 0
+        }
+    );
+    localparam Segments PAT_9 = Segments'(
+        SegmentLetters'{
+            a: 1,
+            b: 1,
+            c: 1,
+            d: 0,
+            e: 0,
+            f: 1,
+            g: 1,
+            dp: 0
+        }
+    );
+    localparam Segments PAT_A = Segments'(
+        SegmentLetters'{
+            a: 1,
+            b: 1,
+            c: 1,
+            d: 0,
+            e: 1,
+            f: 1,
+            g: 1,
+            dp: 0
+        }
+    );
+    localparam Segments PAT_B = Segments'(
+        SegmentLetters'{
+            a: 0,
+            b: 0,
+            c: 1,
+            d: 1,
+            e: 1,
+            f: 1,
+            g: 1,
+            dp: 0
+        }
+    );
+    `ifdef SEG_C_LOWERCASE
+        localparam Segments PAT_C = Segments'(
+            SegmentLetters'{
+                a: 0,
+                b: 0,
+                c: 0,
+                d: 1,
+                e: 1,
+                f: 0,
+                g: 1,
+                dp: 0
+            }
+        );
+    `else
+        localparam Segments PAT_C = Segments'(
+            SegmentLetters'{
+                a: 1,
+                b: 0,
+                c: 0,
+                d: 1,
+                e: 1,
+                f: 1,
+                g: 0,
+                dp: 0
+            }
+        );
+    `endif
+    localparam Segments PAT_D = Segments'(
+        SegmentLetters'{
+            a: 0,
+            b: 1,
+            c: 1,
+            d: 1,
+            e: 1,
+            f: 0,
+            g: 1,
+            dp: 0
+        }
+    );
+    localparam Segments PAT_E = Segments'(
+        SegmentLetters'{
+            a: 1,
+            b: 0,
+            c: 0,
+            d: 1,
+            e: 1,
+            f: 1,
+            g: 1,
+            dp: 0
+        }
+    );
+    localparam Segments PAT_F = Segments'(
+        SegmentLetters'{
+            a: 1,
+            b: 0,
+            c: 0,
+            d: 0,
+            e: 1,
+            f: 1,
+            g: 1,
+            dp: 0
+        }
+    );
+
+    function logic [7:0] as_raw(Segments seg);
+        as_raw = seg.raw;
+    endfunction
+
+    typedef enum logic [7:0] {
+        ZERO = PAT_0.raw,
+        ONE = PAT_1.raw,
+        TWO = PAT_2.raw,
+        THREE = PAT_3.raw,
+        FOUR = PAT_4.raw,
+        FIVE = PAT_5.raw,
+        SIX = PAT_6.raw,
+        SEVEN = PAT_7.raw,
+        EIGHT = PAT_8.raw,
+        NINE = PAT_9.raw,
+        TEN = PAT_A.raw,
+        ELEVEN = PAT_B.raw,
+        TWELVE = PAT_C.raw,
+        THIRTEEN = PAT_D.raw,
+        FOURTEEN = PAT_E.raw,
+        FIFTEEN = PAT_F.raw
+    } SegmentValue;
+endpackage
+
+package DigitSelect;
+    typedef enum logic [7:0] {
+        D0 = 8'b0111_1111,
+        D1 = 8'b1011_1111,
+        D2 = 8'b1101_1111,
+        D3 = 8'b1110_1111,
+        D4 = 8'b1111_0111,
+        D5 = 8'b1111_1011,
+        D6 = 8'b1111_1101,
+        D7 = 8'b1111_1110,
+        D_ = 8'b1111_1111
+    } DigitSelect;
+endpackage
+
+/*
     DOCS: A package for Color, the packed union.
 
     INFO: To use this package like a class with static methods: `import Color::Color;`
@@ -363,16 +700,6 @@ package display_driver_types;
         Position start;
         Position end_;
     } Region;
-
-    // TODO: Add DOCS
-    typedef struct {
-        logic [7:0] data_bus;
-        logic wrx;
-        logic dcx;
-        logic csx;
-        logic resx;
-        logic backlight;
-    } DisplayInterface;
 endpackage
 
 `endif
