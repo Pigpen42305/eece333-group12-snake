@@ -87,7 +87,10 @@ module TOP(
     Audio::Output audio_output;
     assign I2C_SCL = audio_output.i2c.scl;
     assign CODEC_DACIN = audio_output.codec.dac_in;
+<<<<<<< HEAD
 
     // implementation:
+=======
+>>>>>>> 422f51a204e87516f2331fffe05e79c0fe9fd9f5
 
 endmodule
