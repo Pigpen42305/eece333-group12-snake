@@ -1,5 +1,8 @@
 `include "types.sv"
 
+`ifndef _DEBOUNCE_SV_
+`define _DEBOUNCE_SV_
+
 /*
     DOCS:
     - Switch Debounce Module
@@ -48,3 +51,5 @@ module debounce #(
     end
 
 endmodule
+
+`endif

@@ -1,7 +1,6 @@
 `ifndef _TYPES_SV_
 `define _TYPES_SV_
 
-
 `define _export(pack) import pack::pack``T
 /*
     DOCS:

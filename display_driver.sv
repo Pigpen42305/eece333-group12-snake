@@ -3,6 +3,7 @@
 `ifndef _DISPLAY_DRIVER_SV_
 `define _DISPLAY_DRIVER_SV_
 
+`define _DISPLAY_DRIVER_ORIGINAL_SV_KEY_
 `include "display_driver_original.sv"
 
 package display_driver_p;

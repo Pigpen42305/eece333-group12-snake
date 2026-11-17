@@ -1,6 +1,15 @@
 `include "types.sv"
 `include "tile_ram.sv" /* Forces Lattice to compile `tile_ram.sv` first */
 
+`ifndef _SNAKE_FSM_SV_
+`define _SNAKE_FSM_SV_
+
+// Must have started defining _SNAKE_FSM_WRAPPER_SV_!
+`_SNAKE_FSM_WRAPPER_SV_
+// Key macro must be defined!
+`_SNAKE_FSM_SV_KEY_
+`undef _SNAKE_FSM_SV_KEY_
+
 // lets us write TileCode as a type instead of TileCode::TileCode
 // import TileCode::TileCode; /* Now included in `types.sv` */
 
@@ -253,3 +262,5 @@ module snake_fsm_v3 (
     assign in_win = (state == WIN);
     assign in_lose = (state == LOSE);
 endmodule
+
+`endif

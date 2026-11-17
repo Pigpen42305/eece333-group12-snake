@@ -1,6 +1,12 @@
 `ifndef _SPADE_RING_RING_BUFFER_V_
 `define _SPADE_RING_RING_BUFFER_V_
 
+// Must have started defining _RING_BUFFER_SV_!
+`_RING_BUFFER_SV_
+// Key macro must be defined!
+`_SPADE_RING_RING_BUFFER_V_KEY_
+`undef _SPADE_RING_RING_BUFFER_V_KEY_
+
 `ifdef COCOTB_SIM
     `define COCOTB_CODE(name) \
         string __top_module; \

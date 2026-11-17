@@ -4,6 +4,8 @@
 `include "display_driver.sv"
 `include "snake_fsm_wrapper.sv"
 `include "tile_renderer.sv"
+`include "synchronize.sv"
+`include "debounce.sv"
 
 module TOP(
         input logic CLK_16MHz,

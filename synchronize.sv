@@ -1,3 +1,6 @@
+`ifndef _SYNCHRONIZE_SV_
+`define _SYNCHRONIZE_SV_
+
 /*
     DOCS: Lab 3 `synchronize` module.
 
@@ -22,3 +25,5 @@ module synchronize #(
     end
 
 endmodule
+
+`endif

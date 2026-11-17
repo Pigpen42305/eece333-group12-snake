@@ -1,4 +1,5 @@
 `include "types.sv"
+`include "validate_tile.sv"
 
 `ifndef _TILE_RAM_SV_
 `define _TILE_RAM_SV_

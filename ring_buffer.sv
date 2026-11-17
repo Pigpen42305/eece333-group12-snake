@@ -3,7 +3,9 @@
 `ifndef _RING_BUFFER_SV_
 `define _RING_BUFFER_SV_
 
+`define _SPADE_RING_RING_BUFFER_V_KEY_
 `include "spade-ring_buffer.sv"
+
 `default_nettype wire
 
 // DOCS: The `RingBufferOp` enumeration.

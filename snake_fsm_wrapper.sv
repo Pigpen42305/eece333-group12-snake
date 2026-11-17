@@ -5,6 +5,9 @@
 `ifndef _SNAKE_FSM_WRAPPER_SV_
 `define _SNAKE_FSM_WRAPPER_SV_
 
+`define _SNAKE_FSM_SV_KEY_
+`include "snake_fsm.sv"
+
 package snake_fsm_wrapper_p;
     typedef struct {
         types_p::Joystick joystick;

@@ -1,4 +1,12 @@
+`ifndef _DISPLAY_DRIVER_ORIGINAL_SV_
 
+// Must have started defining _DISPLAY_DRIVER_SV_!
+`_DISPLAY_DRIVER_SV_
+// Key macro must be defined!
+`_DISPLAY_DRIVER_ORIGINAL_SV_KEY_
+`undef _DISPLAY_DRIVER_ORIGINAL_SV_KEY_
+
+`define _DISPLAY_DRIVER_ORIGINAL_SV_
 
 module display_driver_original (
         input  logic clk,
@@ -187,3 +195,5 @@ module display_driver_original (
     end
 
 endmodule
+
+`endif
