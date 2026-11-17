@@ -1,4 +1,9 @@
 `include "types.sv"
+`include "tile_ram.sv"
+`include "ring_buffer.sv"
+`include "display_driver.sv"
+`include "snake_fsm_wrapper.sv"
+`include "tile_renderer.sv"
 
 module TOP(
         input logic CLK_16MHz,
@@ -89,5 +94,63 @@ module TOP(
     assign CODEC_DACIN = audio_output.codec.dac_in;
 
     // implementation:
+
+    struct {
+        tile_ram_p::Input in;
+        tile_ram_p::Output out;
+    } tile_ram_ports;
+
+    tile_ram tile_ram_unit (
+        .seq(seq),
+        .in (tile_ram_ports.in),
+        .out(tile_ram_ports.out)
+    );
+
+    struct {
+        ring_buffer_p::Input in;
+        ring_buffer_p::Output out;
+    } ring_buffer_ports;
+
+    ring_buffer ring_buffer_unit (
+        .seq    (seq),
+        .inputs (ring_buffer_ports.in),
+        .outputs(ring_buffer_ports.out)
+    );
+
+    struct {
+        snake_fsm_wrapper_p::Input in;
+        snake_fsm_wrapper_p::Output out;
+    } snake_fsm_ports;
+    assign snake_fsm_ports.in.joystick = joystick;
+    assign snake_fsm_ports.in.map_out = tile_ram_ports.out;
+    assign snake_fsm_ports.in.ring_out = ring_buffer_ports.out;
+
+    snake_fsm_wrapper snake_fsm_unit (
+        .seq(seq),
+        .in (snake_fsm_ports.in),
+        .out(snake_fsm_ports.out)
+    );
+
+    struct {
+        tile_renderer_p::Input in;
+        tile_renderer_p::Output out;
+    } tile_renderer_ports;
+
+    tile_renderer tile_renderer_unit (
+        .in(tile_renderer_ports.in),
+        .out(tile_renderer_ports.out)
+    );
+
+    struct {
+        display_driver_p::Input in;
+        display_driver_p::Output out;
+    } display_driver_ports;
+    assign display_output = display_driver_ports.out.display;
+
+    display_driver display_driver (
+        .seq(seq),
+        .in (display_driver_ports.in),
+        .out(display_driver_ports.out)
+    );
 
 endmodule
