@@ -13,31 +13,12 @@
 */
 
 /*
-    DOCS: The joystick's pins.
-
-    NOTE: These signals are level signals.
-
-    SAFETY: These signals are active `HIGH`.
-
-    IMPORTANT:
-    - `TOP` expects active `LOW`.
-    - Invert and debounce before passing to submodules.
-*/
-typedef struct packed {
-    logic right;
-    logic up;
-    logic left;
-    logic down;
-    logic center;
-} Joystick;
-
-/*
     DOCS: The clock and reset for sequential modules.
 
     SAFETY:
     - `Seq` is only intended for the `CLK_16MHz` and `nRST`
-      signals. Define a type alias if another `clk` or `nrst`
-      is used.
+        signals. Define a type alias if another `clk` or `nrst`
+        is used.
     - `nrst` must be active `LOW`!
 */
 typedef struct packed {
@@ -47,25 +28,50 @@ typedef struct packed {
     logic nrst;
 } Seq;
 
-/*
-    DOCS: The volume controls.
-
-    SAFETY: These signals are active `HIGH`.
-
-    IMPORTANT:
-    - `TOP` expects active `LOW`.
-    - Invert and debounce before passing to submodules.
-*/
-typedef struct packed {
+package types_p;
     /*
-        INFO: Volume selection.
+        DOCS: The joystick's pins.
 
-        NOTE: `vol[0]` is the MSB.
+        NOTE: These signals are level signals.
+
+        SAFETY: These signals are active `HIGH`.
+
+        IMPORTANT:
+        - `TOP` expects active `LOW`.
+        - Invert and debounce before passing to submodules.
     */
-    logic [1:0] vol;
-    // INFO: Mute enabled.
-    logic mute;
-} Volume;
+    typedef struct packed {
+        logic right;
+        logic up;
+        logic left;
+        logic down;
+        logic center;
+    } Joystick;
+
+
+    /*
+        DOCS: The volume controls.
+
+        SAFETY: These signals are active `HIGH`.
+
+        IMPORTANT:
+        - `TOP` expects active `LOW`.
+        - Invert and debounce before passing to submodules.
+    */
+    typedef struct packed {
+        /*
+            INFO: Volume selection.
+
+            NOTE: `vol[0]` is the MSB.
+        */
+        logic [1:0] vol;
+        // INFO: Mute enabled.
+        logic mute;
+    } Volume;
+endpackage
+
+import types_p::Joystick;
+import types_p::Volume;
 
 /*
     DOCS: LCD display interface.
@@ -423,6 +429,7 @@ package Color;
         NOTE: This is just the red + green + blue ColorComponents.
     */
     typedef logic [17:0] ColorBits;
+    typedef logic [5:0] [0:2] DriverType;
 
     // DOCS: A packed union representing a pixel's full color value.
     typedef union packed {
@@ -435,6 +442,8 @@ package Color;
             ColorComponent green;
             ColorComponent blue;
         } rgb;
+
+        DriverType driver;
     } ColorT;
 
     // DOCS: A function for defining a Color with a 18-bit value.
@@ -445,6 +454,10 @@ package Color;
     // DOCS: A function for defining a Color with 3 6-bit values.
     function ColorT color_from_rgb(ColorComponent r, g, b);
         color_from_rgb.rgb = '{ red: r, green: g, blue: b };
+    endfunction
+
+    function DriverType color_into_driver(ColorT x);
+        color_into_driver = x.driver;
     endfunction
 endpackage
 
@@ -604,9 +617,14 @@ package coord;
         SAFETY(y): Must be a valid `coord::TileY`.
     */
     typedef struct {
-        coord::TileX x;
-        coord::TileY y;
+        TileX x;
+        TileY y;
     } Tile;
+
+    typedef struct packed {
+        Coord x;
+        Coord y;
+    } Point;
 endpackage
 
 /*
@@ -702,14 +720,14 @@ package display_driver_types;
 
     // TODO: Add DOCS
     typedef struct {
-        Coord row;
-        Coord col;
+        coord::Coord row;
+        coord::Coord col;
     } Position;
 
     // TODO: Add DOCS
     typedef struct {
-        Position start;
-        Position end_;
+         coord::Point start;
+         coord::Point end_;
     } Region;
 endpackage
 

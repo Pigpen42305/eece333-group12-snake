@@ -1,3 +1,6 @@
+`ifndef _SPADE_RING_RING_BUFFER_V_
+`define _SPADE_RING_RING_BUFFER_V_
+
 `ifdef COCOTB_SIM
     `define COCOTB_CODE(name) \
         string __top_module; \
@@ -2701,3 +2704,4 @@ module \core::ops::impl#97::wrapping_sub[2043]  (
 endmodule
 
 `default_nettype none
+`endif
