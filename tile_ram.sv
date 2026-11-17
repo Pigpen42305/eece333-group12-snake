@@ -1,18 +1,19 @@
 `include "types.sv"
 
-import TileCode::TileCode;
+`ifndef _TILE_RAM_SV_
+`define _TILE_RAM_SV_
 
-package tile_ram;
+package tile_ram_p;
     typedef struct {
         coord::Tile rtile;
         coord::Tile wtile;
-        TileCode in;
+        TileCode::TileCodeT in;
         logic write_enable;
     } Input;
 
     typedef struct {
-        TileCode out;
-        TileCode now;
+        TileCode::TileCodeT out;
+        TileCode::TileCodeT now;
         logic fault;
     } Output;
 endpackage
@@ -51,10 +52,10 @@ endpackage
 */
 module tile_ram(
         input Seq seq,
-        input tile_ram::Input in,
-        output tile_ram::Output out
+        input tile_ram_p::Input in,
+        output tile_ram_p::Output out
     );
-    TileCode [14:0] [19:0] ram;
+    TileCodeT [14:0] [19:0] ram;
 
     logic rv, wv;
 
@@ -82,3 +83,5 @@ module tile_ram(
         else out.now = TileCode::EMPTY;
     end
 endmodule
+
+`endif

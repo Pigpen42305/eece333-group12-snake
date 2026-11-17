@@ -1,5 +1,8 @@
 `include "types.sv"
 
+`ifndef _RING_BUFFER_SV_
+`define _RING_BUFFER_SV_
+
 `include "spade-ring_buffer.sv"
 `default_nettype wire
 
@@ -19,13 +22,11 @@ package RingBufferOp;
         EXTEND = 2'b10,
         // WARNING: Do not use!
         UNDEFINED = 2'b11
-    } RingBufferOp;
+    } RingBufferOpT;
 endpackage
 
-import RingBufferOp::RingBufferOp;
-
 // DOCS: Types for the `ring_buffer` module.
-package ring_buffer;
+package ring_buffer_p;
     /*
         DOCS: A ring buffer pointer.
 
@@ -51,7 +52,7 @@ package ring_buffer;
     // DOCS: Input structure for `ring_buffer`.
     typedef struct packed {
         // DOCS: A `ring_buffer` operation code.
-        RingBufferOp op;
+        RingBufferOp::RingBufferOpT op;
         // DOCS: A tile to push onto the ring buffer.
         Tile wtile;
         // DOCS: An index to read from the ring buffer.
@@ -115,8 +116,8 @@ endpackage
 */
 module ring_buffer(
         input Seq seq,
-        input ring_buffer::Input inputs,
-        output ring_buffer::Output outputs
+        input ring_buffer_p::Input inputs,
+        output ring_buffer_p::Output outputs
     );
     \ring::ring_buffer ring(
         .seq,
@@ -124,3 +125,5 @@ module ring_buffer(
         .outputs
     );
 endmodule
+
+`endif

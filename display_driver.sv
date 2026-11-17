@@ -2,8 +2,6 @@
 
 import display_driver_types::*;
 
-import Color::Color;
-
 /*
     DOCS: Display Driver
 
@@ -21,13 +19,13 @@ import Color::Color;
 */
 module display_driver (
         input Seq seq,
-        input Color color, // red, green, blue from 0-63 - color of pixel at row, col
+        input ColorT color, // red, green, blue from 0-63 - color of pixel at row, col
         input logic color_valid,
         input Region region, // Region to write, inclusive
         input logic start_write, // Start write seqeuence
         output Position location, // Location of next pixel
         output logic ready, // Ready to start a new write
-        output Display display
+        output Display::Output display
     );
 
     assign display.backlight = 1;

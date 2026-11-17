@@ -1,12 +1,11 @@
 `include "types.sv"
 
 import coord::Tile;
-import TileCode::TileCode;
 
 // IMPORTANT: Deprecated module
 module tile_rom (
         input Tile tile,
-        output TileCode code
+        output TileCodeT code
     );
 
     localparam Tile T0 = '{ x: 5'd15, y: 4'd3 };

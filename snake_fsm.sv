@@ -1,19 +1,20 @@
 `include "types.sv"
+`include "tile_ram.sv" /* Forces Lattice to compile `tile_ram.sv` first */
 
 // lets us write TileCode as a type instead of TileCode::TileCode
-import TileCode::TileCode;
+// import TileCode::TileCode; /* Now included in `types.sv` */
 
 module snake_fsm_v3 (
         input Seq seq,
         input Joystick joystick,
         input logic step,
-        input tile_ram::Output map_out,
-        input ring_buffer::Output ring_out,
+        input tile_ram_p::Output map_out,
+        input ring_buffer_p::Output ring_out,
 
         output logic ring_clear, in_ready, in_play, in_win, in_lose,
         output coord::Tile head,
-        output tile_ram::Input map_in,
-        output ring_buffer::Input ring_in
+        output tile_ram_p::Input map_in,
+        output ring_buffer_p::Input ring_in
     );
     // every state the game can be in
     typedef enum logic [3:0] {
@@ -58,7 +59,7 @@ module snake_fsm_v3 (
     assign center_pressed = joystick.center && !center_was_down;
 
     // what the tile map says is on the tile we asked about last clock cycle
-    TileCode tile_ahead;
+    TileCodeT tile_ahead;
     assign tile_ahead = map_out.out;
 
     // where the tail is right now, read from the body buffer
@@ -69,7 +70,7 @@ module snake_fsm_v3 (
     coord::Tile step_tile;
     always_comb begin
         step_tile = head;
-        case (wanted)
+        case (wanted) /* WARNING: 'case' missing 'default' label */
             RIGHT: step_tile.x = head.x + 5'd1;
             LEFT: step_tile.x = head.x - 5'd1;
             UP: step_tile.y = head.y - 4'd1;
@@ -156,7 +157,7 @@ module snake_fsm_v3 (
             else if (joystick.left && heading != RIGHT) wanted <= LEFT;
             else if (joystick.down && heading != UP) wanted <= DOWN;
 
-            case (state)
+            case (state) /* WARNING: enumeration values 'READY', 'WIN', 'LOSE' (and 4 others) not explicitly handled in case statement */
                 CLEAR_MAP: begin
                     if (clear_pos.x == 5'd19) begin
                         clear_pos.x <= 5'd0;
@@ -203,7 +204,7 @@ module snake_fsm_v3 (
 
         ring_clear = 1'b0;
 
-        case (state)
+        case (state) /* WARNING: enumeration values 'READY', 'PLAY', 'WIN' (and 1 other) not explicitly handled in case statement */
             CLEAR_MAP: begin
                 ring_clear = 1'b1;
                 map_in.wtile = clear_pos;
@@ -212,11 +213,11 @@ module snake_fsm_v3 (
             end
 
             DRAW_START_SNAKE: begin
-                map_in.wtile = '{ x: 5'd8 + segment, y: 4'd7 };
+                map_in.wtile = '{ x: 5'd8 + segment, y: 4'd7 }; /* FIXME: arithmetic between operands of different types ('bit[4:0]' and 'logic[1:0]') */
                 map_in.in = (segment == 2'd2) ? TileCode::HEAD : TileCode::WALL;
                 map_in.write_enable = 1'b1;
                 ring_in.op = RingBufferOp::EXTEND;
-                ring_in.wtile = '{ x: 5'd8 + segment, y: 4'd7 };
+                ring_in.wtile = '{ x: 5'd8 + segment, y: 4'd7 }; /* FIXME: arithmetic between operands of different types ('bit[4:0]' and 'logic[1:0]') */
             end
 
             LOOK_AHEAD, CHECK_MOVE:

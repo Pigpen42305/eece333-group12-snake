@@ -1,5 +1,8 @@
 `ifndef _TYPES_SV_
 `define _TYPES_SV_
+
+
+`define _export(pack) import pack::pack``T
 /*
     DOCS:
         This file is a header. It defines the types that
@@ -119,14 +122,6 @@ package Audio;
         } codec;
     } Output;
 endpackage
-
-/*
-    DOCS: The 8-digit 7-segment display interface.
-*/
-typedef struct packed {
-    SegmentValue::Segments segments;
-    DigitSelect::DigitSelect select;
-} SevenSeg;
 
 package SegmentValue;
     typedef struct packed {
@@ -384,8 +379,10 @@ package SegmentValue;
         THIRTEEN = PAT_D.raw,
         FOURTEEN = PAT_E.raw,
         FIFTEEN = PAT_F.raw
-    } SegmentValue;
+    } SegmentValueT;
 endpackage
+
+`_export(SegmentValue);
 
 package DigitSelect;
     typedef enum logic [7:0] {
@@ -398,8 +395,18 @@ package DigitSelect;
         D6 = 8'b1111_1101,
         D7 = 8'b1111_1110,
         D_ = 8'b1111_1111
-    } DigitSelect;
+    } DigitSelectT;
 endpackage
+
+`_export(DigitSelect);
+
+/*
+    DOCS: The 8-digit 7-segment display interface.
+*/
+typedef struct packed {
+    SegmentValue::Segments segments;
+    DigitSelectT select;
+} SevenSeg;
 
 /*
     DOCS: A package for Color, the packed union.
@@ -428,18 +435,20 @@ package Color;
             ColorComponent green;
             ColorComponent blue;
         } rgb;
-    } Color;
+    } ColorT;
 
     // DOCS: A function for defining a Color with a 18-bit value.
-    function Color color_from_raw(ColorBits raw);
+    function ColorT color_from_raw(ColorBits raw);
         color_from_raw.raw = raw;
     endfunction
 
     // DOCS: A function for defining a Color with 3 6-bit values.
-    function Color color_from_rgb(ColorComponent r, g, b);
+    function ColorT color_from_rgb(ColorComponent r, g, b);
         color_from_rgb.rgb = '{ red: r, green: g, blue: b };
     endfunction
 endpackage
+
+`_export(Color);
 
 // DOCS: A package for types related to coordinates.
 package coord;
@@ -681,8 +690,10 @@ package TileCode;
         HEAD = 2'b01,
         TARGET = 2'b11,
         WALL = 2'b10
-    } TileCode;
+    } TileCodeT;
 endpackage
+
+`_export(TileCode);
 
 // DOCS: The types used by the `display_driver` module.
 package display_driver_types;
@@ -701,5 +712,7 @@ package display_driver_types;
         Position end_;
     } Region;
 endpackage
+
+`undef _export
 
 `endif

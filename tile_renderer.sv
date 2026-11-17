@@ -1,22 +1,20 @@
 `include "types.sv"
 
 import coord::Coord;
-import TileCode::TileCode;
-import Color::Color;
 
 module tile_renderer (
         input  Coord    row,
         input  Coord    col,         // pixel the display driver is sending
-        input  TileCode code,        // tile code at (col[8:4], row[7:4])
+        input  TileCodeT code,        // tile code at (col[8:4], row[7:4])
         input  logic    cursor_here, // 1 when this pixel is in the cursor's tile
-        output Color    color
+        output ColorT    color
     );
 
-    localparam Color C_HEAD = Color::color_from_rgb(6'd63, 6'd63, 6'd0);    // yellow
-    localparam Color C_GRID   = Color::color_from_rgb(6'd0,  6'd24, 6'd0);    // dark green
-    localparam Color C_WALL   = Color::color_from_rgb(6'd32, 6'd32, 6'd32);   // gray
-    localparam Color C_TARGET = Color::color_from_rgb(6'd63, 6'd0,  6'd0);    // red
-    localparam Color C_EMPTY  = Color::color_from_rgb(6'd0,  6'd43, 6'd0);    // green
+    localparam ColorT C_HEAD = Color::color_from_rgb(6'd63, 6'd63, 6'd0);    // yellow
+    localparam ColorT C_GRID   = Color::color_from_rgb(6'd0,  6'd24, 6'd0);    // dark green
+    localparam ColorT C_WALL   = Color::color_from_rgb(6'd32, 6'd32, 6'd32);   // gray
+    localparam ColorT C_TARGET = Color::color_from_rgb(6'd63, 6'd0,  6'd0);    // red
+    localparam ColorT C_EMPTY  = Color::color_from_rgb(6'd0,  6'd43, 6'd0);    // green
 
     coord::Pixel px;
     assign px = coord::pixel(col);
