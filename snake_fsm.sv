@@ -1,5 +1,17 @@
+// v4: apples, growing, score and winning (Checkpoint 2).
+// New since v3:
+// rand_bits input (from the LFSR) and score output
+// PICK_APPLE, READ_APPLE_TILE, PLACE_APPLE (keep trying random tiles until one is empty)
+// after_apple, so apple placement can return to READY (new game) or PLAY (after eating)
+// finds_apple and growing: eating skips ERASE_TAIL and uses EXTEND instead of PUSH
+// score, score_plus_one, that_wins: the 20th apple goes to WIN
+
+// shared types like Seq, Joystick, coord and TileCode
 `include "types.sv"
-`include "tile_ram.sv" /* Forces Lattice to compile `tile_ram.sv` first */
+
+// the tile map and body buffer, whose port types this FSM uses
+`include "tile_ram.sv"
+`include "ring_buffer.sv"
 
 `ifndef _SNAKE_FSM_SV_
 `define _SNAKE_FSM_SV_
@@ -10,39 +22,46 @@
 `_SNAKE_FSM_SV_KEY_
 `undef _SNAKE_FSM_SV_KEY_
 
-// lets us write TileCode as a type instead of TileCode::TileCode
-// import TileCode::TileCode; /* Now included in `types.sv` */
-
-module snake_fsm_v3 (
+module snake_fsm (
         input Seq seq,
         input Joystick joystick,
         input logic step,
+        input logic [8:0] rand_bits,
         input tile_ram_p::Output map_out,
         input ring_buffer_p::Output ring_out,
 
         output logic ring_clear, in_ready, in_play, in_win, in_lose,
+        output logic [7:0] score,
         output coord::Tile head,
         output tile_ram_p::Input map_in,
         output ring_buffer_p::Input ring_in
     );
     // every state the game can be in
     typedef enum logic [3:0] {
+        // Base 4 states
         READY = 4'd0,
         PLAY = 4'd1,
         WIN = 4'd2,
         LOSE = 4'd3,
 
+        // Reset & setup states
         CLEAR_MAP = 4'd4,
         DRAW_START_SNAKE = 4'd5,
 
-        LOOK_AHEAD = 4'd6,
-        CHECK_MOVE = 4'd7,
-        ERASE_TAIL = 4'd8,
-        OLD_HEAD_TO_BODY = 4'd9,
-        DRAW_NEW_HEAD = 4'd10
+        // Apple states
+        PICK_APPLE = 4'd6,
+        READ_APPLE_TILE = 4'd7,
+        PLACE_APPLE = 4'd8,
+
+        // Progression states
+        LOOK_AHEAD = 4'd9,
+        CHECK_MOVE = 4'd10,
+        ERASE_TAIL = 4'd11,
+        OLD_HEAD_TO_BODY = 4'd12,
+        DRAW_NEW_HEAD = 4'd13
     } state_t;
 
-    // which way the snake is moving
+    // Used for the direction that the snake is moving
     typedef enum logic [1:0] {
         RIGHT = 2'd0,
         UP = 2'd1,
@@ -50,20 +69,25 @@ module snake_fsm_v3 (
         DOWN = 2'd3
     } dir_t;
 
+    // the current state, and the state we will move to on the next clock edge
     state_t state, next_state;
 
     // registers that hold their value between clock cycles
+    state_t after_apple;
+
     dir_t heading;
     dir_t wanted;
 
     coord::Tile new_head;
     coord::Tile old_tail;
+    logic growing;
 
+    coord::Tile apple_spot;
     coord::Tile clear_pos;
     logic [1:0] segment;
     logic center_was_down;
 
-    // high for one clock cycle when center is first pressed, not the whole time it's held
+    // high for one clock cycle when center is first pressed, not the whole time it is held
     logic center_pressed;
     assign center_pressed = joystick.center && !center_was_down;
 
@@ -79,11 +103,12 @@ module snake_fsm_v3 (
     coord::Tile step_tile;
     always_comb begin
         step_tile = head;
-        case (wanted) /* WARNING: 'case' missing 'default' label */
+        case (wanted)
             RIGHT: step_tile.x = head.x + 5'd1;
             LEFT: step_tile.x = head.x - 5'd1;
             UP: step_tile.y = head.y - 4'd1;
             DOWN: step_tile.y = head.y + 4'd1;
+            default: ;
         endcase
     end
 
@@ -91,11 +116,22 @@ module snake_fsm_v3 (
     logic new_head_on_grid;
     validate_tile check_grid (.tile(new_head), .valid(new_head_on_grid));
 
+    // the random apple spot can land off the grid, and off-grid tiles read back as EMPTY
+    logic apple_on_grid;
+    validate_tile check_apple (.tile(apple_spot), .valid(apple_on_grid));
+
     // what the snake runs into this step.
-    // moving onto the tail's tile is fine because the tail moves away on the same step
-    logic hits_wall, hits_body;
+    // moving onto the tile the tail is on is fine because the tail moves away on the same step
+    logic hits_wall, hits_body, finds_apple;
     assign hits_wall = !new_head_on_grid;
     assign hits_body = (tile_ahead == TileCode::WALL) && !((new_head.x == old_tail.x) && (new_head.y == old_tail.y));
+    assign finds_apple = (tile_ahead == TileCode::TARGET);
+
+    // the score after one more apple, and whether that wins the game
+    logic [7:0] score_plus_one;
+    logic that_wins;
+    assign score_plus_one = score + 1'b1;
+    assign that_wins = score_plus_one >= 8'd20;
 
     // true once CLEAR_MAP has reached the last tile
     logic map_cleared;
@@ -110,7 +146,14 @@ module snake_fsm_v3 (
                 if (map_cleared) next_state = DRAW_START_SNAKE;
 
             DRAW_START_SNAKE:
-                if (segment == 2'd2) next_state = READY;
+                if (segment == 2'd2) next_state = PICK_APPLE;
+
+            PICK_APPLE: next_state = READ_APPLE_TILE;
+            READ_APPLE_TILE: next_state = PLACE_APPLE;
+
+            PLACE_APPLE:
+                if (apple_on_grid && tile_ahead == TileCode::EMPTY) next_state = after_apple;
+                else next_state = PICK_APPLE;
 
             READY:
                 if (center_pressed) next_state = PLAY;
@@ -120,13 +163,19 @@ module snake_fsm_v3 (
 
             LOOK_AHEAD: next_state = CHECK_MOVE;
 
+            // a full body buffer cannot hold a longer snake, so the tail still moves (the score still counts)
             CHECK_MOVE:
                 if (hits_wall || hits_body) next_state = LOSE;
+                else if (finds_apple && !ring_out.full) next_state = OLD_HEAD_TO_BODY;
                 else next_state = ERASE_TAIL;
 
             ERASE_TAIL: next_state = OLD_HEAD_TO_BODY;
             OLD_HEAD_TO_BODY: next_state = DRAW_NEW_HEAD;
-            DRAW_NEW_HEAD: next_state = PLAY;
+
+            DRAW_NEW_HEAD:
+                if (!growing) next_state = PLAY;
+                else if (that_wins) next_state = WIN;
+                else next_state = PICK_APPLE;
 
             WIN, LOSE:
                 if (center_pressed) next_state = CLEAR_MAP;
@@ -145,7 +194,7 @@ module snake_fsm_v3 (
         end
     end
 
-    // game data: what each state changes, like the direction and head
+    // game data: what each state changes, like the direction, head and score
     always_ff @(posedge seq.clk) begin
         if (!seq.nrst) begin
             heading <= RIGHT;
@@ -153,6 +202,10 @@ module snake_fsm_v3 (
             head <= '{ x: 5'd10, y: 4'd7 };
             new_head <= '{ x: 5'd10, y: 4'd7 };
             old_tail <= '{ x: 5'd8, y: 4'd7 };
+            growing <= 1'b0;
+            score <= '0;
+            after_apple <= READY;
+            apple_spot <= '{ x: 5'd0, y: 4'd0 };
             clear_pos <= '{ x: 5'd0, y: 4'd0 };
             segment <= 2'd0;
             center_was_down <= 1'b0;
@@ -166,7 +219,7 @@ module snake_fsm_v3 (
             else if (joystick.left && heading != RIGHT) wanted <= LEFT;
             else if (joystick.down && heading != UP) wanted <= DOWN;
 
-            case (state) /* WARNING: enumeration values 'READY', 'WIN', 'LOSE' (and 4 others) not explicitly handled in case statement */
+            case (state)
                 CLEAR_MAP: begin
                     if (clear_pos.x == 5'd19) begin
                         clear_pos.x <= 5'd0;
@@ -174,15 +227,21 @@ module snake_fsm_v3 (
                     end
                     else clear_pos.x <= clear_pos.x + 5'd1;
 
+                    score <= '0;
                     heading <= RIGHT;
                     wanted <= RIGHT;
+                    growing <= 1'b0;
                     segment <= 2'd0;
+                    after_apple <= READY;
                 end
 
                 DRAW_START_SNAKE: begin
                     segment <= segment + 2'd1;
                     head <= '{ x: 5'd10, y: 4'd7 };
                 end
+
+                PICK_APPLE:
+                    apple_spot <= '{ x: rand_bits[8:4], y: rand_bits[3:0] };
 
                 PLAY:
                     if (step) begin
@@ -191,8 +250,16 @@ module snake_fsm_v3 (
                         old_tail <= tail;
                     end
 
-                DRAW_NEW_HEAD:
+                CHECK_MOVE:
+                    growing <= finds_apple;
+
+                DRAW_NEW_HEAD: begin
                     head <= new_head;
+                    if (growing) begin
+                        score <= score_plus_one;
+                        after_apple <= PLAY;
+                    end
+                end
 
                 default: ;
             endcase
@@ -213,7 +280,7 @@ module snake_fsm_v3 (
 
         ring_clear = 1'b0;
 
-        case (state) /* WARNING: enumeration values 'READY', 'PLAY', 'WIN' (and 1 other) not explicitly handled in case statement */
+        case (state)
             CLEAR_MAP: begin
                 ring_clear = 1'b1;
                 map_in.wtile = clear_pos;
@@ -222,11 +289,25 @@ module snake_fsm_v3 (
             end
 
             DRAW_START_SNAKE: begin
-                map_in.wtile = '{ x: 5'd8 + segment, y: 4'd7 }; /* FIXME: arithmetic between operands of different types ('bit[4:0]' and 'logic[1:0]') */
+                map_in.wtile = '{ x: 5'd8 + {3'b000, segment}, y: 4'd7 };
                 map_in.in = (segment == 2'd2) ? TileCode::HEAD : TileCode::WALL;
                 map_in.write_enable = 1'b1;
-                ring_in.op = RingBufferOp::EXTEND;
-                ring_in.wtile = '{ x: 5'd8 + segment, y: 4'd7 }; /* FIXME: arithmetic between operands of different types ('bit[4:0]' and 'logic[1:0]') */
+                // the body buffer resets already holding 3 tiles, so PUSH replaces those.
+                // if it ever starts empty instead, EXTEND fills it up to 3.
+                ring_in.op = (ring_out.len < 5'd3) ? RingBufferOp::EXTEND : RingBufferOp::PUSH;
+                ring_in.wtile = '{ x: 5'd8 + {3'b000, segment}, y: 4'd7 };
+            end
+
+            READ_APPLE_TILE:
+                map_in.rtile = apple_spot;
+
+            PLACE_APPLE: begin
+                map_in.rtile = apple_spot;
+                if (apple_on_grid && tile_ahead == TileCode::EMPTY) begin
+                    map_in.wtile = apple_spot;
+                    map_in.in = TileCode::TARGET;
+                    map_in.write_enable = 1'b1;
+                end
             end
 
             LOOK_AHEAD, CHECK_MOVE:
@@ -249,14 +330,17 @@ module snake_fsm_v3 (
                 map_in.in = TileCode::HEAD;
                 map_in.write_enable = 1'b1;
                 ring_in.wtile = '{ x: new_head.x, y: new_head.y };
-                ring_in.op = RingBufferOp::PUSH;
+
+                // if the snake is growing, we want to add a new tile to the body buffer instead of replacing the tail
+                if (growing && !ring_out.full) ring_in.op = RingBufferOp::EXTEND;
+                else ring_in.op = RingBufferOp::PUSH;
             end
 
             default: ;
         endcase
     end
 
-    // tells the rest of the system which main state we're in
+    // tells the rest of the system which main state we are in
     assign in_ready = (state == READY);
     assign in_play = (state == PLAY);
     assign in_win = (state == WIN);
