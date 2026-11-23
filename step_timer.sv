@@ -1,5 +1,8 @@
 `include "types.sv"
 
+`ifndef _STEP_TIMER_SV_
+`define _STEP_TIMER_SV_
+
 module step_timer (
         input Seq seq,
         output logic step
@@ -24,3 +27,5 @@ module step_timer (
         end
     end
 endmodule
+
+`endif

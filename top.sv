@@ -7,6 +7,7 @@
 `include "synchronize.sv"
 `include "debounce.sv"
 `include "lfsr.sv"
+`include "step_timer.sv"
 
 module TOP(
         input logic CLK_16MHz,
@@ -60,6 +61,7 @@ module TOP(
         .clean(volume)
     );
 
+    // TODO(advanced): Use the TE flag for vsync
     Display::Input display_input;
     debounce #( .BIT_WIDTH(1) ) debounce_display_input (
         .seq  (seq),
@@ -98,42 +100,18 @@ module TOP(
 
     // implementation:
 
+    // NOTE: Done
     struct {
-        tile_ram_p::Input in;
-        tile_ram_p::Output out;
-    } tile_ram_ports;
-
-    tile_ram tile_ram_unit (
-        .seq(seq),
-        .in (tile_ram_ports.in),
-        .out(tile_ram_ports.out)
+        struct {
+            logic step;
+        } out;
+    } step_timer_ports;
+    step_timer step_timer_unit (
+        .seq (seq),
+        .step(step_timer_ports.out.step)
     );
 
-    struct {
-        ring_buffer_p::Input in;
-        ring_buffer_p::Output out;
-    } ring_buffer_ports;
-
-    ring_buffer ring_buffer_unit (
-        .seq    (seq),
-        .inputs (ring_buffer_ports.in),
-        .outputs(ring_buffer_ports.out)
-    );
-
-    struct {
-        snake_fsm_wrapper_p::Input in;
-        snake_fsm_wrapper_p::Output out;
-    } snake_fsm_ports;
-    assign snake_fsm_ports.in.joystick = joystick;
-    assign snake_fsm_ports.in.map_out = tile_ram_ports.out;
-    assign snake_fsm_ports.in.ring_out = ring_buffer_ports.out;
-
-    snake_fsm_wrapper snake_fsm_unit (
-        .seq(seq),
-        .in (snake_fsm_ports.in),
-        .out(snake_fsm_ports.out)
-    );
-
+    // NOTE: Done
     struct {
         struct {
             logic [8:0] rand_bits;
@@ -144,22 +122,66 @@ module TOP(
         .rand_bits(lfsr_ports.out.rand_bits)
     );
 
+    // NOTE: Done
+    struct {
+        tile_ram_p::Input in;
+        tile_ram_p::Output out;
+    } tile_ram_ports;
+    tile_ram tile_ram_unit (
+        .seq(seq),
+        .in (tile_ram_ports.in),
+        .out(tile_ram_ports.out)
+    );
 
+    // NOTE: Done
+    struct {
+        ring_buffer_p::Input in;
+        ring_buffer_p::Output out;
+    } ring_buffer_ports;
+    ring_buffer ring_buffer_unit (
+        .seq    (seq),
+        .inputs (ring_buffer_ports.in),
+        .outputs(ring_buffer_ports.out)
+    );
+
+    // TODO(output): Handle score, head, and state
+    struct {
+        snake_fsm_wrapper_p::Input in;
+        snake_fsm_wrapper_p::Output out;
+    } snake_fsm_ports;
+    assign snake_fsm_ports.in.joystick = joystick;
+    assign snake_fsm_ports.in.map_out = tile_ram_ports.out;
+    assign snake_fsm_ports.in.ring_out = ring_buffer_ports.out;
+    assign snake_fsm_ports.in.rand_bits = lfsr_ports.out.rand_bits;
+    assign snake_fsm_ports.in.step = step_timer_ports.out.step;
+    assign tile_ram_ports.in = snake_fsm_ports.out.map_in;
+    assign ring_buffer_ports.in = snake_fsm_ports.out.ring_in;
+
+    snake_fsm_wrapper snake_fsm_unit (
+        .seq(seq),
+        .in (snake_fsm_ports.in),
+        .out(snake_fsm_ports.out)
+    );
+
+    // TODO(input): Handle code and cursor_here
     struct {
         tile_renderer_p::Input in;
         tile_renderer_p::Output out;
     } tile_renderer_ports;
-
     tile_renderer tile_renderer_unit (
         .in(tile_renderer_ports.in),
         .out(tile_renderer_ports.out)
     );
 
+    // TODO(input): Handle color_valid, region, and start_write
+    // TODO(output): Handle ready
     struct {
         display_driver_p::Input in;
         display_driver_p::Output out;
     } display_driver_ports;
+    assign display_driver_ports.in.color = tile_renderer_ports.out.color;
     assign display_output = display_driver_ports.out.display;
+    assign tile_renderer_ports.in.point = display_driver_ports.out.point;
 
     display_driver display_driver (
         .seq(seq),
