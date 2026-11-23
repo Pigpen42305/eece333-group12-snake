@@ -6,6 +6,7 @@
 `include "tile_renderer.sv"
 `include "synchronize.sv"
 `include "debounce.sv"
+`include "lfsr.sv"
 
 module TOP(
         input logic CLK_16MHz,
@@ -132,6 +133,17 @@ module TOP(
         .in (snake_fsm_ports.in),
         .out(snake_fsm_ports.out)
     );
+
+    struct {
+        struct {
+            logic [8:0] rand_bits;
+        } out;
+    } lfsr_ports;
+    lfsr lfsr_unit (
+        .seq(seq),
+        .rand_bits(lfsr_ports.out.rand_bits)
+    );
+
 
     struct {
         tile_renderer_p::Input in;
