@@ -183,7 +183,7 @@ module TOP(
     assign display_output = display_driver_ports.out.display;
     assign tile_renderer_ports.in.point = display_driver_ports.out.point;
 
-    display_driver display_driver (
+    display_driver display_driver_unit (
         .seq(seq),
         .in (display_driver_ports.in),
         .out(display_driver_ports.out)
