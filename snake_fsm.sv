@@ -1,12 +1,3 @@
-// v4: apples, growing, score and winning (Checkpoint 2).
-// New since v3:
-// rand_bits input (from the LFSR) and score output
-// PICK_APPLE, READ_APPLE_TILE, PLACE_APPLE (keep trying random tiles until one is empty)
-// after_apple, so apple placement can return to READY (new game) or PLAY (after eating)
-// finds_apple and growing: eating skips ERASE_TAIL and uses EXTEND instead of PUSH
-// score, score_plus_one, that_wins: the 20th apple goes to WIN
-
-// shared types like Seq, Joystick, coord and TileCode
 `include "types.sv"
 
 // the tile map and body buffer, whose port types this FSM uses
@@ -27,13 +18,22 @@ module snake_fsm (
         input Joystick joystick,
         input logic step,
         input logic [8:0] rand_bits,
+        // used to check for collsions, apples, and free locations
         input tile_ram_p::Output map_out,
+        // rtile is tail position, len is length is snake, full tells us if the body cant grow anympore
         input ring_buffer_p::Output ring_out,
 
-        output logic ring_clear, in_ready, in_play, in_win, in_lose,
+        // ring_clear = high for CLEAR MAP so TOP can reset body buffer for a new game
+        // in_etc. are all used for screen messages and 7 seg display
+        // win/lose_start one tick pulse to play appropriate voice clip
+        output logic ring_clear, in_ready, in_play, in_win, in_lose, win_start, lose_start,
+        // score 0-20
         output logic [7:0] score,
+        // head is the current head position, TOP compares with the pixel being drawn to set cursor_here (so renderer can draw head)
         output coord::Tile head,
+        // commands for tile map, like what tile to read, what tile to write, and what to write
         output tile_ram_p::Input map_in,
+        // body buffer commands, like what to do this tick (push, pop, extend, hold), what tile to write, and what index to read
         output ring_buffer_p::Input ring_in
     );
     // every state the game can be in
@@ -73,9 +73,12 @@ module snake_fsm (
     state_t state, next_state;
 
     // registers that hold their value between clock cycles
+    state_t last_state;
     state_t after_apple;
 
+    // the snake's current head position, and the position it will move to on the next clock edge
     dir_t heading;
+    // the direction the player wants to go
     dir_t wanted;
 
     coord::Tile new_head;
@@ -188,9 +191,11 @@ module snake_fsm (
     always_ff @(posedge seq.clk) begin
         if (!seq.nrst) begin
             state <= CLEAR_MAP;
+            last_state <= CLEAR_MAP;
         end
         else begin
             state <= next_state;
+            last_state <= state;
         end
     end
 
@@ -280,7 +285,9 @@ module snake_fsm (
 
         ring_clear = 1'b0;
 
+        // memory control for the tile map and body buffer, depending on what state we are in
         case (state)
+            // 
             CLEAR_MAP: begin
                 ring_clear = 1'b1;
                 map_in.wtile = clear_pos;
@@ -288,12 +295,13 @@ module snake_fsm (
                 map_in.write_enable = 1'b1;
             end
 
+            // self explanatory, builds 3 tiles for snake oh reset on predetermined tiles
             DRAW_START_SNAKE: begin
                 map_in.wtile = '{ x: 5'd8 + {3'b000, segment}, y: 4'd7 };
                 map_in.in = (segment == 2'd2) ? TileCode::HEAD : TileCode::WALL;
                 map_in.write_enable = 1'b1;
                 // the body buffer resets already holding 3 tiles, so PUSH replaces those.
-                // if it ever starts empty instead, EXTEND fills it up to 3.
+                // if it ever starts empty instead, EXTEND fills it up to 3. (protective programming)
                 ring_in.op = (ring_out.len < 5'd3) ? RingBufferOp::EXTEND : RingBufferOp::PUSH;
                 ring_in.wtile = '{ x: 5'd8 + {3'b000, segment}, y: 4'd7 };
             end
@@ -339,6 +347,10 @@ module snake_fsm (
             default: ;
         endcase
     end
+
+    // one clock cycle pulse when we first get to WIN or LOSE, used to start the voice clip
+    assign win_start = (state == WIN) && (last_state != WIN);
+    assign lose_start = (state == LOSE) && (last_state != LOSE);
 
     // tells the rest of the system which main state we are in
     assign in_ready = (state == READY);
