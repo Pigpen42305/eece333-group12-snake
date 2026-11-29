@@ -14,7 +14,7 @@ module TOP(
         input logic nRST,
 
         input logic [2:0] SW,
-        input logic [4:0] DIRSW,
+        input logic [5:1] DIRSW,
 
         output logic [7:0] SEGMENT,
         output logic [7:0] DIGIT,
