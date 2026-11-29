@@ -144,7 +144,7 @@ module TOP(
         .outputs(ring_buffer_ports.out)
     );
 
-    // TODO(output): Handle score, head, and state
+    // TODO(output): Handle score, head, and state, win_start, lose_start
     struct {
         snake_fsm_wrapper_p::Input in;
         snake_fsm_wrapper_p::Output out;
