@@ -41,16 +41,17 @@
 		{"id":"700c5ff3a7f4284f","type":"text","text":"```systemverilog\noutput logic DISPLAY_WRX\n```\n","x":880,"y":3149,"width":340,"height":80,"color":"3"},
 		{"id":"c4751b871fea9540","type":"text","text":"```systemverilog\noutput logic [7:0] DISPLAY_DB\n```\n","x":880,"y":3029,"width":340,"height":80,"color":"3"},
 		{"id":"d951bafddb2d1d56","type":"text","text":"UNDEFINED","x":-366,"y":2525,"width":250,"height":60,"color":"1"},
-		{"id":"185c24cbba877855","type":"text","text":"```systemverilog\nAudio::Output audio_output\n```\n","x":640,"y":1645,"width":340,"height":80,"color":"1"},
-		{"id":"8520d1d4783d3a61","type":"text","text":"```systemverilog\noutput logic CODEC_DACIN\n```\n","x":1280,"y":1725,"width":340,"height":80,"color":"1"},
-		{"id":"3e9b212f3b962837","type":"text","text":"```systemverilog\noutput logic I2C_SCL\n```\n","x":1280,"y":1565,"width":340,"height":80,"color":"1"},
-		{"id":"5127d80c40484620","type":"text","text":"```systemverilog\noutput logic [7:0] DIGIT\n```\n","x":1360,"y":1360,"width":340,"height":80,"color":"1"},
-		{"id":"c64f374f76058189","type":"text","text":"```systemverilog\noutput logic [7:0] SEGMENT\n```\n","x":1360,"y":1200,"width":340,"height":80,"color":"1"},
-		{"id":"7218a3cba0756c30","type":"text","text":"```systemverilog\nSevenSeg score_display;\n```\n","x":760,"y":1280,"width":340,"height":80,"color":"1"},
 		{"id":"0764827467f21d0e","type":"text","text":"```systemverilog\nJoystick joystick;\n```","x":-866,"y":2115,"width":241,"height":80,"color":"4"},
 		{"id":"90b89fd6e3e3ceb0","type":"text","text":"```systemverilog\ndebounce #( .BIT_WIDTH(5) ) debounce_joystick\n```","x":-1177,"y":2315,"width":460,"height":80,"color":"4"},
 		{"id":"e13dc94fd900e966","type":"text","text":"```systemverilog\ninput logic [4:0] DIRSW\n```\n","x":-1626,"y":2315,"width":340,"height":80,"color":"4"},
-		{"id":"2f12b0047e0b6ea6","type":"text","text":"```systemverilog\nJoystick joystick_noisy;\n```","x":-1375,"y":2155,"width":283,"height":80,"color":"4"}
+		{"id":"2f12b0047e0b6ea6","type":"text","text":"```systemverilog\nJoystick joystick_noisy;\n```","x":-1375,"y":2155,"width":283,"height":80,"color":"4"},
+		{"id":"3e9b212f3b962837","type":"text","text":"```systemverilog\noutput logic I2C_SCL\n```\n","x":1640,"y":1565,"width":340,"height":80,"color":"1"},
+		{"id":"8520d1d4783d3a61","type":"text","text":"```systemverilog\noutput logic CODEC_DACIN\n```\n","x":1640,"y":1725,"width":340,"height":80,"color":"1"},
+		{"id":"c64f374f76058189","type":"text","text":"```systemverilog\noutput logic [7:0] SEGMENT\n```\n","x":1720,"y":1200,"width":340,"height":80,"color":"1"},
+		{"id":"5127d80c40484620","type":"text","text":"```systemverilog\noutput logic [7:0] DIGIT\n```\n","x":1720,"y":1360,"width":340,"height":80,"color":"1"},
+		{"id":"185c24cbba877855","type":"text","text":"```systemverilog\nAudio::Output audio_output\n```\n","x":1000,"y":1645,"width":340,"height":80,"color":"1"},
+		{"id":"7218a3cba0756c30","type":"text","text":"```systemverilog\nSevenSeg score_display;\n```\n","x":1120,"y":1280,"width":340,"height":80,"color":"1"},
+		{"id":"38debd02bdb1aebc","x":579,"y":2015,"width":443,"height":281,"color":"4","type":"text","text":"```systemverilog\nSeq ring_seq;\nassign ring_seq.nrst = seq.nrst && !(\n    (\n        snake_fsm_ports.out.state.in_win\n        || snake_fsm_ports.out.state.in_lose\n    )\n    && joystick.center\n);\nassign ring_seq.clk = seq.clk;\n```"}
 	],
 	"edges":[
 		{"id":"7794603d1b878e37","fromNode":"a08942949188c46a","fromSide":"right","toNode":"d6cbf12d0f667395","toSide":"left","color":"6","label":".clk"},
@@ -91,12 +92,14 @@
 		{"id":"a8661a494e3d7ce3","fromNode":"e33d7f05eee96216","fromSide":"top","toNode":"2ffcaba706df3839","toSide":"bottom","toEnd":"none","color":"4","label":".in->.in\n.out<-.out"},
 		{"id":"c4551a9a04ee043e","fromNode":"11a6c428826d8b23","fromSide":"bottom","toNode":"b6cf05c6f8a45dd1","toSide":"top","color":"4","label":".out.step->.in.step"},
 		{"id":"dfd4f85629365c42","fromNode":"099b1efb240865d5","fromSide":"bottom","toNode":"b6cf05c6f8a45dd1","toSide":"top","color":"4","label":".out.rand_bits->.in.rand_bits"},
-		{"id":"c601bd85b7446eef","fromNode":"b6cf05c6f8a45dd1","fromSide":"bottom","toNode":"d951bafddb2d1d56","toSide":"top","color":"1","label":".out.score\n.out.head\n.out.state\n.out.win_start\n.out.lose_start"},
+		{"id":"c601bd85b7446eef","fromNode":"b6cf05c6f8a45dd1","fromSide":"bottom","toNode":"d951bafddb2d1d56","toSide":"top","color":"1","label":".out.score\n.out.head\n.out.state\n"},
 		{"id":"755a2d9fece0b47d","fromNode":"80e00cb8d4c41ed6","fromSide":"right","toNode":"01ee6c168b30a14e","toSide":"left","toEnd":"none","color":"5","label":".in->.in\n.out<-.out"},
 		{"id":"9eefe6a423c01f5d","fromNode":"e04193814940af93","fromSide":"right","toNode":"92c18502eb2677c1","toSide":"bottom","toEnd":"none","color":"3","label":".in->.in\n.out<-.out"},
 		{"id":"54f133ea14157330","fromNode":"80e00cb8d4c41ed6","fromSide":"bottom","toNode":"e04193814940af93","toSide":"top","toEnd":"none","color":"5","label":".out.color->.in.color\n.in.point<-.out.point"},
 		{"id":"217b72519c223585","fromNode":"e04193814940af93","fromSide":"bottom","toNode":"9ae5b99d400b5a58","toSide":"top","toEnd":"none","color":"3","label":".out.display\n"},
 		{"id":"84fc2920c7641119","fromNode":"d951bafddb2d1d56","fromSide":"bottom","toNode":"e04193814940af93","toSide":"left","fromEnd":"arrow","color":"1","label":".in.color_valid\n.in.region\n.in.start_write\n.out.ready"},
-		{"id":"1f2fcdaee54ac83f","fromNode":"d951bafddb2d1d56","fromSide":"right","toNode":"80e00cb8d4c41ed6","toSide":"left","color":"1","label":".in.code\n.in.cursor_here"}
+		{"id":"1f2fcdaee54ac83f","fromNode":"d951bafddb2d1d56","fromSide":"right","toNode":"80e00cb8d4c41ed6","toSide":"left","color":"1","label":".in.code\n.in.cursor_here"},
+		{"id":"afcf7905a2c97834","fromNode":"38debd02bdb1aebc","fromSide":"top","toNode":"3142ee3a242aa679","toSide":"right","color":"4","label":".seq"},
+		{"id":"6bd46d8076a2017b","fromNode":"b6cf05c6f8a45dd1","fromSide":"bottom","toNode":"38debd02bdb1aebc","toSide":"bottom","color":"4","label":".out.win_start\n.out.lose_start"}
 	]
 }

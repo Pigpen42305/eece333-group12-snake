@@ -134,17 +134,19 @@ module TOP(
     );
 
     // NOTE: Done
+    Seq ring_seq;
+    assign ring_seq.clk = seq.clk;
     struct {
         ring_buffer_p::Input in;
         ring_buffer_p::Output out;
     } ring_buffer_ports;
     ring_buffer ring_buffer_unit (
-        .seq    (seq),
+        .seq    (ring_seq),
         .inputs (ring_buffer_ports.in),
         .outputs(ring_buffer_ports.out)
     );
 
-    // TODO(output): Handle score, head, and state, win_start, lose_start
+    // TODO(output): Handle score, head, and state
     struct {
         snake_fsm_wrapper_p::Input in;
         snake_fsm_wrapper_p::Output out;
@@ -161,6 +163,13 @@ module TOP(
         .seq(seq),
         .in (snake_fsm_ports.in),
         .out(snake_fsm_ports.out)
+    );
+    assign ring_seq.nrst = seq.nrst && !(
+        (
+            snake_fsm_ports.out.state.in_win
+            || snake_fsm_ports.out.state.in_lose
+        )
+        && joystick.center
     );
 
     // TODO(input): Handle code and cursor_here
