@@ -7,6 +7,7 @@
 package tile_ram_p;
     typedef struct {
         coord::Tile rtile;
+        coord::Tile render_tile;
         coord::Tile wtile;
         TileCode::TileCodeT in;
         logic write_enable;
@@ -15,6 +16,7 @@ package tile_ram_p;
     typedef struct {
         TileCode::TileCodeT out;
         TileCode::TileCodeT now;
+        TileCode::TileCodeT render;
         logic fault;
     } Output;
 endpackage
@@ -26,6 +28,8 @@ endpackage
 
     INFO(rtile): The tile to read from.
 
+    INFO(render_tile): The tile the tile_renderer is reading.
+
     INFO(wtile): The tile to write to.
 
     INFO(in): Input data to write into `wtile`, if `wtile` is valid.
@@ -35,6 +39,8 @@ endpackage
     INFO(out): Output data read from `rtile`, if `rtile` is valid.
 
     INFO(now): Output data read from `rtile`, if `rtile` is valid.
+
+    INFO(render): Output data read from `render_tile`, if `render_tile` is valid.
 
     INFO(fault):
     - Asserted when:
@@ -58,10 +64,11 @@ module tile_ram(
     );
     TileCodeT [14:0] [19:0] ram;
 
-    logic rv, wv;
+    logic rv, wv, render_valid;
 
     validate_tile validate_read (.tile(in.rtile), .valid(rv));
     validate_tile validate_write (.tile(in.wtile), .valid(wv));
+    validate_tile validate_render ( .tile (in.render_tile), .valid(render_valid) );
 
     always_ff @(posedge seq.clk) begin
         if (!seq.nrst) begin
@@ -74,6 +81,9 @@ module tile_ram(
 
             if (rv) out.out <= ram[in.rtile.y][in.rtile.x];
             else out.out <= TileCode::EMPTY;
+
+            if (render_valid) out.render <= ram[in.render_tile.y][in.render_tile.x];
+            else out.render <= TileCode::EMPTY;
         end
     end
 

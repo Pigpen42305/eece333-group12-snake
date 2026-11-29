@@ -624,6 +624,11 @@ package coord;
         Coord x;
         Coord y;
     } Point;
+
+    function Tile point_to_tile(Point in);
+        point_to_tile.x = in.x.x.tile;
+        point_to_tile.y = in.y.y.coord.tile;
+    endfunction
 endpackage
 
 /*

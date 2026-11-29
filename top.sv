@@ -35,6 +35,12 @@ module TOP(
         output logic I2C_SCL,
         inout wire logic I2C_SDA
     );
+
+    function cursor_here(coord::Point query, coord::Tile head);
+        cursor_here = (coord::tile_x(query.x) == head.x)
+            && (coord::tile_y(query.y) == head.y);
+    endfunction
+
     // clock and reset
     Seq seq;
     assign seq.clk = CLK_16MHz;
@@ -46,7 +52,7 @@ module TOP(
 
     // input
     Joystick joystick_noisy, joystick;
-    assign joystick_noisy = ~DIRSW;
+    assign joystick_noisy = ~{DIRSW[1], DIRSW[2], DIRSW[3], DIRSW[4], DIRSW[5]};
     debounce #( .BIT_WIDTH(5) ) debounce_joystick (
         .seq  (seq),
         .noisy(joystick_noisy),
@@ -156,7 +162,10 @@ module TOP(
     assign snake_fsm_ports.in.ring_out = ring_buffer_ports.out;
     assign snake_fsm_ports.in.rand_bits = lfsr_ports.out.rand_bits;
     assign snake_fsm_ports.in.step = step_timer_ports.out.step;
-    assign tile_ram_ports.in = snake_fsm_ports.out.map_in;
+    assign tile_ram_ports.in.in = snake_fsm_ports.out.map_in.in;
+    assign tile_ram_ports.in.rtile = snake_fsm_ports.out.map_in.rtile;
+    assign tile_ram_ports.in.write_enable = snake_fsm_ports.out.map_in.write_enable;
+    assign tile_ram_ports.in.wtile = snake_fsm_ports.out.map_in.wtile;
     assign ring_buffer_ports.in = snake_fsm_ports.out.ring_in;
 
     snake_fsm_wrapper snake_fsm_unit (
@@ -172,18 +181,19 @@ module TOP(
         && joystick.center
     );
 
-    // TODO(input): Handle code and cursor_here
+    // TODO(input): Handle cursor_here
     struct {
         tile_renderer_p::Input in;
         tile_renderer_p::Output out;
     } tile_renderer_ports;
+    assign tile_renderer_ports.in.code = tile_ram_ports.out.render;
+
     tile_renderer tile_renderer_unit (
         .in(tile_renderer_ports.in),
         .out(tile_renderer_ports.out)
     );
 
-    // TODO(input): Handle color_valid, region, and start_write
-    // TODO(output): Handle ready
+    // NOTE: DONE
     struct {
         display_driver_p::Input in;
         display_driver_p::Output out;
@@ -191,6 +201,18 @@ module TOP(
     assign display_driver_ports.in.color = tile_renderer_ports.out.color;
     assign display_output = display_driver_ports.out.display;
     assign tile_renderer_ports.in.point = display_driver_ports.out.point;
+    assign display_driver_ports.in.region.start = coord::Point'{
+        x: coord::new_x_raw(0),
+        y: coord::new_y_raw(0)
+    };
+    assign display_driver_ports.in.region.stop = coord::Point'{
+        x: coord::new_x_raw(319),
+        y: coord::new_y_raw(239)
+    };
+    assign display_driver_ports.in.color_valid = 1;
+    assign display_driver_ports.in.start_write = display_driver_ports.out.ready;
+    assign tile_ram_ports.in.render_tile = coord::point_to_tile(display_driver_ports.out.point);
+    assign tile_renderer_ports.in.cursor_here = cursor_here(display_driver_ports.out.point, snake_fsm_ports.out.head);
 
     display_driver display_driver_unit (
         .seq(seq),
