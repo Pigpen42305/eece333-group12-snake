@@ -24,6 +24,8 @@ package snake_fsm_wrapper_p;
             logic in_play;
             logic in_win;
             logic in_lose;
+            logic win_start;
+            logic lose_start;
         } state;
         logic [7:0] score;
         coord::Tile head;
@@ -49,6 +51,8 @@ module snake_fsm_wrapper(
         .in_play   (out.state.in_play),
         .in_win    (out.state.in_win),
         .in_lose   (out.state.in_lose),
+        .win_start (out.state.win_start),
+        .lose_start(out.state.lose_start),
         .score     (out.score),
         .head      (out.head),
         .map_in    (out.map_in),
