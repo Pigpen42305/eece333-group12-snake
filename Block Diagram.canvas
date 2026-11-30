@@ -7,10 +7,6 @@
 		{"id":"38debd02bdb1aebc","type":"text","text":"```systemverilog\nSeq ring_seq;\nassign ring_seq.nrst = seq.nrst && !(\n    (\n        snake_fsm_ports.out.state.in_win\n        || snake_fsm_ports.out.state.in_lose\n    )\n    && joystick.center\n);\nassign ring_seq.clk = seq.clk;\n```","x":330,"y":1900,"width":443,"height":281,"color":"4"},
 		{"id":"d59ec5baf752f0f3","type":"text","text":"```systemverilog\nsnake_fsm_wrapper snake_fsm_unit\n```","x":-40,"y":2000,"width":348,"height":80,"color":"4"},
 		{"id":"b6cf05c6f8a45dd1","type":"text","text":"```systemverilog\nstruct {\n    snake_fsm_wrapper_p::Input in;\n    snake_fsm_wrapper_p::Output out;\n} snake_fsm_wrapper_ports;\n```","x":-443,"y":2080,"width":388,"height":149,"color":"4"},
-		{"id":"0764827467f21d0e","type":"text","text":"```systemverilog\nJoystick joystick;\n```","x":-866,"y":2115,"width":241,"height":80,"color":"4"},
-		{"id":"2f12b0047e0b6ea6","type":"text","text":"```systemverilog\nJoystick joystick_noisy;\n```","x":-1375,"y":2155,"width":283,"height":80,"color":"4"},
-		{"id":"90b89fd6e3e3ceb0","type":"text","text":"```systemverilog\ndebounce #( .BIT_WIDTH(5) ) debounce_joystick\n```","x":-1176,"y":2275,"width":460,"height":80,"color":"4"},
-		{"id":"e13dc94fd900e966","type":"text","text":"```systemverilog\ninput logic [4:0] DIRSW\n```\n","x":-1626,"y":2315,"width":340,"height":80,"color":"4"},
 		{"id":"19fed8ae9827d904","type":"text","text":"```systemverilog\nout = cursor_here(a, b);\n```","x":-299,"y":2480,"width":292,"height":80,"color":"4"},
 		{"id":"80e00cb8d4c41ed6","type":"text","text":"```systemverilog\nstruct {\n    tile_renderer_p::Input in;\n    tile_renderer_p::Output out;\n} tile_renderer_ports;\n```","x":308,"y":2486,"width":388,"height":149,"color":"4"},
 		{"id":"8626a0ba35405d88","type":"text","text":"```systemverilog\nstruct {\n    struct {\n        coord::Tile tile;\n        TileCodeT board_code;\n        logic in_win;\n        logic in_lose;\n    } in;\n    struct {\n        TileCodeT code;\n    } out;\n} message_rom_ports;\n```","x":-1336,"y":2593,"width":319,"height":327,"color":"4"},
@@ -52,10 +48,15 @@
 		{"id":"deece8ca3da0a6f7","type":"text","text":"Used for the `.seq` port of all instantiated modules","x":-1633,"y":974,"width":250,"height":80,"color":"6"},
 		{"id":"85dc969098ff2df0","type":"text","text":"```systemverilog\ninput logic nRST\n```\n","x":-2473,"y":814,"width":340,"height":80,"color":"6"},
 		{"id":"a08942949188c46a","type":"text","text":"```systemverilog\ninput logic CLK_16MHz\n```\n","x":-2473,"y":974,"width":340,"height":80,"color":"6"},
-		{"id":"157e26efc4077d0c","type":"text","text":"```systemverilog\ninput logic [4:0] SW\n```\n","x":-2880,"y":1214,"width":340,"height":80,"color":"4"},
-		{"id":"d9a591dda7c5bc04","x":-2930,"y":1890,"width":440,"height":80,"color":"4","type":"text","text":"```systemverilog\ndebounce #( .BIT_WIDTH(2) ) debounce_speed\n```"},
-		{"id":"7b5bfbabfc6c436a","type":"text","text":"```systemverilog\nstep_timer step_timer_unit\n```","x":-2140,"y":1780,"width":311,"height":80,"color":"4"},
-		{"id":"11a6c428826d8b23","type":"text","text":"```systemverilog\nstruct {\n    struct {\n        logic [1:0] speed;\n    } in;\n    struct {\n        logic step;\n    } out;\n} step_timer_ports;\n```","x":-1689,"y":1852,"width":314,"height":263,"color":"4"}
+		{"id":"157e26efc4077d0c","type":"text","text":"```systemverilog\ninput logic [5:0] SW\n```\n","x":-2880,"y":1214,"width":340,"height":80,"color":"4"},
+		{"id":"1598729b2973dfc2","type":"text","text":"```systemverilog\ndebounce #( .BIT_WIDTH(1) ) debounce_baby\n```","x":-2930,"y":2115,"width":440,"height":80,"color":"4"},
+		{"id":"11a6c428826d8b23","type":"text","text":"```systemverilog\nstruct {\n    struct {\n        logic [1:0] speed;\n    } in;\n    struct {\n        logic step;\n    } out;\n} step_timer_ports;\n```","x":-1340,"y":1852,"width":314,"height":263,"color":"4"},
+		{"id":"7b5bfbabfc6c436a","type":"text","text":"```systemverilog\nstep_timer step_timer_unit\n```","x":-1970,"y":1772,"width":311,"height":80,"color":"4"},
+		{"id":"d9a591dda7c5bc04","x":-2377,"y":1944,"width":440,"height":80,"color":"4","type":"text","text":"```systemverilog\ndebounce #( .BIT_WIDTH(2) ) debounce_speed\n```"},
+		{"id":"2f12b0047e0b6ea6","type":"text","text":"```systemverilog\nJoystick joystick_noisy;\n```","x":-1733,"y":2235,"width":283,"height":80,"color":"4"},
+		{"id":"90b89fd6e3e3ceb0","type":"text","text":"```systemverilog\ndebounce #( .BIT_WIDTH(5) ) debounce_joystick\n```","x":-1534,"y":2355,"width":460,"height":80,"color":"4"},
+		{"id":"e13dc94fd900e966","type":"text","text":"```systemverilog\ninput logic [4:0] DIRSW\n```\n","x":-1984,"y":2395,"width":340,"height":80,"color":"4"},
+		{"id":"0764827467f21d0e","type":"text","text":"```systemverilog\nJoystick joystick;\n```","x":-1224,"y":2195,"width":241,"height":80,"color":"4"}
 	],
 	"edges":[
 		{"id":"7794603d1b878e37","fromNode":"a08942949188c46a","fromSide":"right","toNode":"d6cbf12d0f667395","toSide":"left","color":"6","label":".clk"},
@@ -79,7 +80,7 @@
 		{"id":"82c51c124d4fca75","fromNode":"9ae5b99d400b5a58","fromSide":"right","toNode":"d2052d1836bda9ef","toSide":"left","color":"4","label":".backlight"},
 		{"id":"3e535c703dbe01b1","fromNode":"185c24cbba877855","fromSide":"right","toNode":"3e9b212f3b962837","toSide":"left","color":"4","label":".i2c.scl"},
 		{"id":"5c7f811342b9d687","fromNode":"185c24cbba877855","fromSide":"right","toNode":"8520d1d4783d3a61","toSide":"left","color":"4","label":".codec.dac_in"},
-		{"id":"0f60da23455ea0a4","fromNode":"7b5bfbabfc6c436a","fromSide":"right","toNode":"11a6c428826d8b23","toSide":"top","toEnd":"none","color":"4","label":".step->.out.step\n.speed<-.in.speed"},
+		{"id":"0f60da23455ea0a4","fromNode":"7b5bfbabfc6c436a","fromSide":"right","toNode":"11a6c428826d8b23","toSide":"left","toEnd":"none","color":"4","label":".step->.out.step\n.speed<-.in.speed"},
 		{"id":"b4e5310291b92218","fromNode":"8f33faad6a6e66cd","fromSide":"bottom","toNode":"099b1efb240865d5","toSide":"top","color":"4","label":".rand_bits->.out.rand_bits"},
 		{"id":"1c0c37a63d8351a4","fromNode":"0764827467f21d0e","fromSide":"right","toNode":"b6cf05c6f8a45dd1","toSide":"left","color":"4","label":".in.joystick"},
 		{"id":"2b92c2fe9b25eb82","fromNode":"e33d7f05eee96216","fromSide":"top","toNode":"b6cf05c6f8a45dd1","toSide":"bottom","toEnd":"none","color":"4","label":".out->.in.map_out\n.in.in<-.out.map_in.in\n.in.rtile<-.out.map_in.rtile\n.in.write_enable<-.out.map_in.write_enable\n.in.wtile<-.out.map_in.wtile"},
@@ -119,7 +120,9 @@
 		{"id":"43edd2bfed106599","fromNode":"bb40b6bbac4f426d","fromSide":"right","toNode":"1a7deca758e76310","toSide":"left","fromEnd":"arrow","color":"4","label":".sda"},
 		{"id":"7cd060d709690ea3","fromNode":"1a7deca758e76310","fromSide":"bottom","toNode":"e60f976d470d4626","toSide":"top","toEnd":"none","color":"4","label":".in->.in\n.out<-.out"},
 		{"id":"872b49f2831ffc45","fromNode":"b6cf05c6f8a45dd1","fromSide":"top","toNode":"e60f976d470d4626","toSide":"bottom","color":"4","label":".out.state.win_start->.in.win_start\n.out.state.lose_start->.in.lose_start"},
-		{"id":"3ff05a91bc739814","fromNode":"157e26efc4077d0c","fromSide":"bottom","toNode":"d9a591dda7c5bc04","toSide":"top","color":"4","label":"~{SW[3], SW[4]}"},
-		{"id":"cc63aeaa22ede10a","fromNode":"d9a591dda7c5bc04","fromSide":"bottom","toNode":"11a6c428826d8b23","toSide":"left","color":"4","label":".in.speed"}
+		{"id":"3ff05a91bc739814","fromNode":"157e26efc4077d0c","fromSide":"bottom","toNode":"d9a591dda7c5bc04","toSide":"left","color":"4","label":"~{SW[3], SW[4]}"},
+		{"id":"cc63aeaa22ede10a","fromNode":"d9a591dda7c5bc04","fromSide":"right","toNode":"11a6c428826d8b23","toSide":"left","color":"4","label":".in.speed"},
+		{"id":"5f360d7927d4b664","fromNode":"157e26efc4077d0c","fromSide":"left","toNode":"1598729b2973dfc2","toSide":"left","color":"4","label":"~SW[5]"},
+		{"id":"97628d2b721cbdd7","fromNode":"1598729b2973dfc2","fromSide":"right","toNode":"b6cf05c6f8a45dd1","toSide":"left","color":"4","label":".in.baby_mode"}
 	]
 }
