@@ -375,12 +375,17 @@ package SegmentValue;
         SEVEN = PAT_7.raw,
         EIGHT = PAT_8.raw,
         NINE = PAT_9.raw,
-        TEN = PAT_A.raw,
-        ELEVEN = PAT_B.raw,
-        TWELVE = PAT_C_UPPER.raw,
-        THIRTEEN = PAT_D.raw,
-        FOURTEEN = PAT_E.raw,
-        FIFTEEN = PAT_F.raw
+        LETTER_A = PAT_A.raw,
+        LETTER_b = PAT_B.raw,
+        LETTER_C = PAT_C_UPPER.raw,
+        LETTER_d = PAT_D.raw,
+        LETTER_E = PAT_E.raw,
+        LETTER_F = PAT_F.raw,
+        LETTER_P = 8'b01110011,
+        LETTER_L = 8'b00111000,
+        LETTER_Y = 8'b01101110,
+        LETTER_n = 8'b01010100,
+        SPACE = 8'b00000000
     } SegmentValueT;
 endpackage
 
@@ -398,6 +403,20 @@ package DigitSelect;
         D7 = 8'b1111_1110,
         D_ = 8'b1111_1111
     } DigitSelectT;
+
+    function DigitSelectT nth(logic [2:0] n);
+        case (n)
+            3'd0: nth = D0;
+            3'd1: nth = D1;
+            3'd2: nth = D2;
+            3'd3: nth = D3;
+            3'd4: nth = D4;
+            3'd5: nth = D5;
+            3'd6: nth = D6;
+            3'd7: nth = D7;
+            default: nth = D_;
+        endcase
+    endfunction
 endpackage
 
 `_export(DigitSelect);

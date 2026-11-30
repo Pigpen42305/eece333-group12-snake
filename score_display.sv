@@ -10,15 +10,14 @@ module score_display (
         input Seq seq,
         input logic [7:0] score,
         input logic in_ready, in_win, in_lose, // Not using in_play for now
-        output logic [7:0] segment,
-        output logic [7:0] digit
+        output SegmentValueT segment,
+        output DigitSelectT digit
     );
 
     // code: the digit being lit: 0 to 9 are numbers, 10 and up are letters
     logic [4:0] code;
     logic [4:0] tens, ones;
-    logic [6:0] seven;
-    binary_to_7seg decoder (.binary(code), .seven(seven));
+    binary_to_7seg decoder (.binary(code), .seven(segment));
 
     // refresh the digits 2000 times per second
     logic [10:0] scan_count;
@@ -35,10 +34,8 @@ module score_display (
         else scan_count <= scan_count + 11'd1;
     end
 
-    // decimal point off
-    assign segment = {1'b0, seven};
     // one digit at a time
-    assign digit = 8'b00000001 << position;
+    assign digit = DigitSelect::nth(position);
 
     always_comb begin
         code = 5'd31;
