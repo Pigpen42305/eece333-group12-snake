@@ -9,6 +9,7 @@
 `include "lfsr.sv"
 `include "step_timer.sv"
 `include "score_display.sv"
+`include "message_rom.sv"
 
 module TOP(
         input logic CLK_16MHz,
@@ -113,6 +114,7 @@ module TOP(
             logic step;
         } out;
     } step_timer_ports;
+
     step_timer step_timer_unit (
         .seq (seq),
         .step(step_timer_ports.out.step)
@@ -124,6 +126,7 @@ module TOP(
             logic [8:0] rand_bits;
         } out;
     } lfsr_ports;
+
     lfsr lfsr_unit (
         .seq(seq),
         .rand_bits(lfsr_ports.out.rand_bits)
@@ -134,6 +137,7 @@ module TOP(
         tile_ram_p::Input in;
         tile_ram_p::Output out;
     } tile_ram_ports;
+
     tile_ram tile_ram_unit (
         .seq(seq),
         .in (tile_ram_ports.in),
@@ -147,13 +151,14 @@ module TOP(
         ring_buffer_p::Input in;
         ring_buffer_p::Output out;
     } ring_buffer_ports;
+
     ring_buffer ring_buffer_unit (
         .seq    (ring_seq),
         .inputs (ring_buffer_ports.in),
         .outputs(ring_buffer_ports.out)
     );
 
-    // TODO(output): Handle score, head, and state
+    // NOTE: DONE
     struct {
         snake_fsm_wrapper_p::Input in;
         snake_fsm_wrapper_p::Output out;
@@ -168,12 +173,6 @@ module TOP(
     assign tile_ram_ports.in.write_enable = snake_fsm_ports.out.map_in.write_enable;
     assign tile_ram_ports.in.wtile = snake_fsm_ports.out.map_in.wtile;
     assign ring_buffer_ports.in = snake_fsm_ports.out.ring_in;
-
-    snake_fsm_wrapper snake_fsm_unit (
-        .seq(seq),
-        .in (snake_fsm_ports.in),
-        .out(snake_fsm_ports.out)
-    );
     assign ring_seq.nrst = seq.nrst && !(
         (
             snake_fsm_ports.out.state.in_win
@@ -182,6 +181,37 @@ module TOP(
         && joystick.center
     );
 
+    snake_fsm_wrapper snake_fsm_unit (
+        .seq(seq),
+        .in (snake_fsm_ports.in),
+        .out(snake_fsm_ports.out)
+    );
+
+    struct {
+        struct {
+            coord::Tile tile;
+            TileCodeT board_code;
+            logic in_win;
+            logic in_lose;
+        } in;
+        struct {
+            TileCodeT code;
+        } out;
+    } message_rom_ports;
+    assign message_rom_ports.in.board_code = tile_ram_ports.out.render;
+    assign message_rom_ports.in.in_win = snake_fsm_ports.out.state.in_win;
+    assign message_rom_ports.in.in_lose = snake_fsm_ports.out.state.in_lose;
+
+
+    message_rom message_rom_unit (
+        .tile      (message_rom_ports.in.tile),
+        .board_code(message_rom_ports.in.board_code),
+        .in_win    (message_rom_ports.in.in_win),
+        .in_lose   (message_rom_ports.in.in_lose),
+        .code      (message_rom_ports.out.code)
+    );
+
+    // NOTE: DONE
     struct {
         struct {
             logic [7:0] score;
@@ -211,11 +241,12 @@ module TOP(
         .digit   (score_display_ports.out.digit)
     );
 
+    // NOTE: DONE
     struct {
         tile_renderer_p::Input in;
         tile_renderer_p::Output out;
     } tile_renderer_ports;
-    assign tile_renderer_ports.in.code = tile_ram_ports.out.render;
+    assign tile_renderer_ports.in.code = message_rom_ports.out.code;
 
     tile_renderer tile_renderer_unit (
         .in(tile_renderer_ports.in),
@@ -242,6 +273,7 @@ module TOP(
     assign display_driver_ports.in.start_write = display_driver_ports.out.ready;
     assign tile_ram_ports.in.render_tile = coord::point_to_tile(display_driver_ports.out.point);
     assign tile_renderer_ports.in.cursor_here = cursor_here(display_driver_ports.out.point, snake_fsm_ports.out.head);
+    assign message_rom_ports.in.tile = coord::point_to_tile(display_driver_ports.out.point);
 
     display_driver display_driver_unit (
         .seq(seq),
