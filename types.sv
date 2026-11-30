@@ -299,33 +299,30 @@ package SegmentValue;
             dp: 0
         }
     );
-    `ifdef SEG_C_LOWERCASE
-        localparam Segments PAT_C = Segments'(
-            SegmentLetters'{
-                a: 0,
-                b: 0,
-                c: 0,
-                d: 1,
-                e: 1,
-                f: 0,
-                g: 1,
-                dp: 0
-            }
-        );
-    `else
-        localparam Segments PAT_C = Segments'(
-            SegmentLetters'{
-                a: 1,
-                b: 0,
-                c: 0,
-                d: 1,
-                e: 1,
-                f: 1,
-                g: 0,
-                dp: 0
-            }
-        );
-    `endif
+    localparam Segments PAT_C_LOWER = Segments'(
+        SegmentLetters'{
+            a: 0,
+            b: 0,
+            c: 0,
+            d: 1,
+            e: 1,
+            f: 0,
+            g: 1,
+            dp: 0
+        }
+    );
+    localparam Segments PAT_C_UPPER = Segments'(
+        SegmentLetters'{
+            a: 1,
+            b: 0,
+            c: 0,
+            d: 1,
+            e: 1,
+            f: 1,
+            g: 0,
+            dp: 0
+        }
+    );
     localparam Segments PAT_D = Segments'(
         SegmentLetters'{
             a: 0,
@@ -380,7 +377,7 @@ package SegmentValue;
         NINE = PAT_9.raw,
         TEN = PAT_A.raw,
         ELEVEN = PAT_B.raw,
-        TWELVE = PAT_C.raw,
+        TWELVE = PAT_C_UPPER.raw,
         THIRTEEN = PAT_D.raw,
         FOURTEEN = PAT_E.raw,
         FIFTEEN = PAT_F.raw
