@@ -23,6 +23,9 @@ module snake_fsm (
         // rtile is tail position, len is length is snake, full tells us if the body cant grow anympore
         input ring_buffer_p::Output ring_out,
 
+        // Wittle baby's first snake
+        input logic baby_mode,
+
         // in_etc. are all used for screen messages and 7 seg display
         // win/lose_start one tick pulse to play appropriate voice clip
         output logic in_ready, in_win, in_lose, win_start, lose_start,
@@ -133,7 +136,7 @@ module snake_fsm (
     logic [7:0] score_plus_one;
     logic that_wins;
     assign score_plus_one = score + 1'b1;
-    assign that_wins = score_plus_one >= 8'd20;
+    assign that_wins = (!baby_mode) ? score_plus_one >= 8'd20 : score_plus_one >= 8'd10;
 
     // true once CLEAR_MAP has reached the last tile
     logic map_cleared;

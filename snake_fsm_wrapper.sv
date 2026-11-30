@@ -15,6 +15,7 @@ package snake_fsm_wrapper_p;
         logic [8:0] rand_bits;
         tile_ram_p::Output map_out;
         ring_buffer_p::Output ring_out;
+        logic baby_mode;
     } Input;
 
     typedef struct {
@@ -44,6 +45,7 @@ module snake_fsm_wrapper(
         .rand_bits (in.rand_bits),
         .map_out   (in.map_out),
         .ring_out  (in.ring_out),
+        .baby_mode (in.baby_mode),
         .in_ready  (out.state.in_ready),
         .in_win    (out.state.in_win),
         .in_lose   (out.state.in_lose),

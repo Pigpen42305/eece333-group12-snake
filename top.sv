@@ -16,7 +16,7 @@ module TOP(
         input logic CLK_16MHz,
         input logic nRST,
 
-        input logic [4:0] SW,
+        input logic [5:0] SW,
         input logic [5:1] DIRSW,
 
         output logic [7:0] SEGMENT,
@@ -93,6 +93,8 @@ module TOP(
     // implementation:
 
 
+
+
     // NOTE: Done
     struct {
         struct {
@@ -158,6 +160,12 @@ module TOP(
         snake_fsm_wrapper_p::Input in;
         snake_fsm_wrapper_p::Output out;
     } snake_fsm_ports;
+
+    debounce #( .BIT_WIDTH(1) ) debounce_baby (
+        .seq  (seq),
+        .noisy(~SW[5]),
+        .clean(snake_fsm_ports.in.baby_mode)
+    );
     assign snake_fsm_ports.in.joystick = joystick;
     assign snake_fsm_ports.in.map_out = tile_ram_ports.out;
     assign snake_fsm_ports.in.ring_out = ring_buffer_ports.out;
