@@ -10,6 +10,7 @@
 `include "step_timer.sv"
 `include "score_display.sv"
 `include "message_rom.sv"
+`include "audio_driver.sv"
 
 module TOP(
         input logic CLK_16MHz,
@@ -25,7 +26,7 @@ module TOP(
         output logic DISPLAY_WRX,
         output logic DISPLAY_DCX,
         output logic DISPLAY_CSX,
-        input logic DISPLAY_TE,
+        // input logic DISPLAY_TE,
         output logic DISPLAY_RESX,
         output logic DISPLAY_BACKLIGHT,
 
@@ -70,24 +71,16 @@ module TOP(
     );
 
     // TODO(advanced): Use the TE flag for vsync
-    Display::Input display_input;
-    debounce #( .BIT_WIDTH(1) ) debounce_display_input (
-        .seq  (seq),
-        .noisy(DISPLAY_TE),
-        .clean(display_input.tearing_effect)
-    );
+    // Display::Input display_input;
+    // debounce #( .BIT_WIDTH(1) ) debounce_display_input (
+    //     .seq  (seq),
+    //     .noisy(DISPLAY_TE),
+    //     .clean(display_input.tearing_effect)
+    // );
 
     Audio::Input audio_input;
-    debounce #( .BIT_WIDTH(2) ) debounce_audio_input (
-        .seq  (seq),
-        .noisy({CODEC_FS, CODEC_BCLK}),
-        .clean(audio_input.codec)
-    );
-
-    // inout
-    wire Audio::Inout audio_io;
-    assign I2C_SDA = audio_io.i2c.sda;
-    assign audio_io.i2c.sda = I2C_SDA;
+    assign audio_input.codec.frame_sync = CODEC_FS;
+    assign audio_input.codec.bit_clk = CODEC_BCLK;
 
     // output
     SevenSeg score_display;
@@ -185,6 +178,23 @@ module TOP(
         .seq(seq),
         .in (snake_fsm_ports.in),
         .out(snake_fsm_ports.out)
+    );
+
+    struct {
+        audio_driver_p::Input in;
+        audio_driver_p::Output out;
+    } audio_driver_ports;
+    assign audio_driver_ports.in.volume = volume;
+    assign audio_driver_ports.in.audio_input = audio_input;
+    assign audio_driver_ports.in.win_start = snake_fsm_ports.out.state.win_start;
+    assign audio_driver_ports.in.lose_start = snake_fsm_ports.out.state.lose_start;
+    assign audio_output = audio_driver_ports.out;
+
+    audio_driver audio_driver_unit (
+        .seq(seq),
+        .in(audio_driver_ports.in),
+        .sda(I2C_SDA),
+        .out(audio_driver_ports.out)
     );
 
     struct {
