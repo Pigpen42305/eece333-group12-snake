@@ -140,14 +140,14 @@ package SegmentValue;
         logic point;
     } SegmentBits;
     typedef struct packed {
-        logic a;
-        logic b;
-        logic c;
-        logic d;
-        logic e;
-        logic f;
-        logic g;
         logic dp;
+        logic g;
+        logic f;
+        logic e;
+        logic d;
+        logic c;
+        logic b;
+        logic a;
     } SegmentLetters;
     typedef union packed {
         SegmentBits segments;
@@ -393,15 +393,15 @@ endpackage
 
 package DigitSelect;
     typedef enum logic [7:0] {
-        D0 = 8'b0111_1111,
-        D1 = 8'b1011_1111,
-        D2 = 8'b1101_1111,
-        D3 = 8'b1110_1111,
-        D4 = 8'b1111_0111,
-        D5 = 8'b1111_1011,
-        D6 = 8'b1111_1101,
-        D7 = 8'b1111_1110,
-        D_ = 8'b1111_1111
+        D0 = ~8'b0111_1111,
+        D1 = ~8'b1011_1111,
+        D2 = ~8'b1101_1111,
+        D3 = ~8'b1110_1111,
+        D4 = ~8'b1111_0111,
+        D5 = ~8'b1111_1011,
+        D6 = ~8'b1111_1101,
+        D7 = ~8'b1111_1110,
+        D_ = ~8'b1111_1111
     } DigitSelectT;
 
     function DigitSelectT nth(logic [2:0] n);

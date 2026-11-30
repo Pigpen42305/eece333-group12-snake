@@ -26,7 +26,6 @@ module TOP(
         output logic DISPLAY_WRX,
         output logic DISPLAY_DCX,
         output logic DISPLAY_CSX,
-        // input logic DISPLAY_TE,
         output logic DISPLAY_RESX,
         output logic DISPLAY_BACKLIGHT,
 
@@ -63,20 +62,12 @@ module TOP(
     );
 
     Volume volume_noisy, volume;
-    assign volume_noisy = ~SW;
+    assign volume_noisy = ~{SW[0], SW[1], SW[2]};
     debounce #( .BIT_WIDTH(3) ) debounce_volume (
         .seq  (seq),
         .noisy(volume_noisy),
         .clean(volume)
     );
-
-    // TODO(advanced): Use the TE flag for vsync
-    // Display::Input display_input;
-    // debounce #( .BIT_WIDTH(1) ) debounce_display_input (
-    //     .seq  (seq),
-    //     .noisy(DISPLAY_TE),
-    //     .clean(display_input.tearing_effect)
-    // );
 
     Audio::Input audio_input;
     assign audio_input.codec.frame_sync = CODEC_FS;
