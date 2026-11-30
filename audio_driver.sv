@@ -9,7 +9,7 @@
 
 package audio_driver_p;
     typedef struct {
-        Volume volume;
+        types_p::Volume volume;
         Audio::Input audio_input;
         logic win_start;
         logic lose_start;

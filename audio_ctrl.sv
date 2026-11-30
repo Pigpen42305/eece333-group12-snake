@@ -6,7 +6,7 @@
 package audio_ctrl_p;
     typedef struct {
         logic signed [15:0] sample;
-        Volume volume;
+        types_p::Volume volume;
     } Input;
     typedef struct {
         logic signed [15:0] sample;
