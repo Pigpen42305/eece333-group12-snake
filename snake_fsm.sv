@@ -23,10 +23,9 @@ module snake_fsm (
         // rtile is tail position, len is length is snake, full tells us if the body cant grow anympore
         input ring_buffer_p::Output ring_out,
 
-        // ring_clear = high for CLEAR MAP so TOP can reset body buffer for a new game
         // in_etc. are all used for screen messages and 7 seg display
         // win/lose_start one tick pulse to play appropriate voice clip
-        output logic ring_clear, in_ready, in_play, in_win, in_lose, win_start, lose_start,
+        output logic in_ready, in_play, in_win, in_lose, win_start, lose_start,
         // score 0-20
         output logic [7:0] score,
         // head is the current head position, TOP compares with the pixel being drawn to set cursor_here (so renderer can draw head)
@@ -283,13 +282,10 @@ module snake_fsm (
         ring_in.wtile = '{ x: new_head.x, y: new_head.y };
         ring_in.index = (ring_out.len == '0) ? '0 : ring_out.len - 1'b1;
 
-        ring_clear = 1'b0;
-
         // memory control for the tile map and body buffer, depending on what state we are in
         case (state)
             // 
             CLEAR_MAP: begin
-                ring_clear = 1'b1;
                 map_in.wtile = clear_pos;
                 map_in.in = TileCode::EMPTY;
                 map_in.write_enable = 1'b1;

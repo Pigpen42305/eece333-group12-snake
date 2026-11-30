@@ -19,7 +19,6 @@ package snake_fsm_wrapper_p;
 
     typedef struct {
         struct {
-            logic ring_clear;
             logic in_ready;
             logic in_play;
             logic in_win;
@@ -46,7 +45,6 @@ module snake_fsm_wrapper(
         .rand_bits (in.rand_bits),
         .map_out   (in.map_out),
         .ring_out  (in.ring_out),
-        .ring_clear(out.state.ring_clear),
         .in_ready  (out.state.in_ready),
         .in_play   (out.state.in_play),
         .in_win    (out.state.in_win),
