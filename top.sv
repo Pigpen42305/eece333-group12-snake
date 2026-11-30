@@ -8,6 +8,7 @@
 `include "debounce.sv"
 `include "lfsr.sv"
 `include "step_timer.sv"
+`include "score_display.sv"
 
 module TOP(
         input logic CLK_16MHz,
@@ -181,7 +182,35 @@ module TOP(
         && joystick.center
     );
 
-    // TODO(input): Handle cursor_here
+    struct {
+        struct {
+            logic [7:0] score;
+            logic in_ready;
+            logic in_win;
+            logic in_lose;
+        } in;
+        struct {
+            SegmentValueT segment;
+            DigitSelectT digit;
+        } out;
+    } score_display_ports;
+    assign score_display_ports.in.score = snake_fsm_ports.out.score;
+    assign score_display_ports.in.in_ready = snake_fsm_ports.out.state.in_ready;
+    assign score_display_ports.in.in_win = snake_fsm_ports.out.state.in_win;
+    assign score_display_ports.in.in_lose = snake_fsm_ports.out.state.in_lose;
+    assign score_display.segments.raw = score_display_ports.out.segment;
+    assign score_display.select = score_display_ports.out.digit;
+
+    score_display score_display_unit (
+        .seq     (seq),
+        .score   (score_display_ports.in.score),
+        .in_ready(score_display_ports.in.in_ready),
+        .in_win  (score_display_ports.in.in_win),
+        .in_lose (score_display_ports.in.in_lose),
+        .segment (score_display_ports.out.segment),
+        .digit   (score_display_ports.out.digit)
+    );
+
     struct {
         tile_renderer_p::Input in;
         tile_renderer_p::Output out;
