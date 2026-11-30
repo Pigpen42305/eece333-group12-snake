@@ -25,7 +25,7 @@ module snake_fsm (
 
         // in_etc. are all used for screen messages and 7 seg display
         // win/lose_start one tick pulse to play appropriate voice clip
-        output logic in_ready, in_play, in_win, in_lose, win_start, lose_start,
+        output logic in_ready, in_win, in_lose, win_start, lose_start,
         // score 0-20
         output logic [7:0] score,
         // head is the current head position, TOP compares with the pixel being drawn to set cursor_here (so renderer can draw head)
@@ -284,7 +284,7 @@ module snake_fsm (
 
         // memory control for the tile map and body buffer, depending on what state we are in
         case (state)
-            // 
+            //
             CLEAR_MAP: begin
                 map_in.wtile = clear_pos;
                 map_in.in = TileCode::EMPTY;
@@ -350,7 +350,6 @@ module snake_fsm (
 
     // tells the rest of the system which main state we are in
     assign in_ready = (state == READY);
-    assign in_play = (state == PLAY);
     assign in_win = (state == WIN);
     assign in_lose = (state == LOSE);
 endmodule

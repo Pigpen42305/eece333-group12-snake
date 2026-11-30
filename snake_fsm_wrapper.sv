@@ -20,7 +20,6 @@ package snake_fsm_wrapper_p;
     typedef struct {
         struct {
             logic in_ready;
-            logic in_play;
             logic in_win;
             logic in_lose;
             logic win_start;
@@ -46,7 +45,6 @@ module snake_fsm_wrapper(
         .map_out   (in.map_out),
         .ring_out  (in.ring_out),
         .in_ready  (out.state.in_ready),
-        .in_play   (out.state.in_play),
         .in_win    (out.state.in_win),
         .in_lose   (out.state.in_lose),
         .win_start (out.state.win_start),

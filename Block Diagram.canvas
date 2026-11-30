@@ -1,7 +1,5 @@
 {
 	"nodes":[
-		{"id":"7b5bfbabfc6c436a","type":"text","text":"```systemverilog\nstep_timer step_timer_unit\n```","x":-724,"y":1385,"width":311,"height":80,"color":"4"},
-		{"id":"11a6c428826d8b23","type":"text","text":"```systemverilog\nstruct {\n    struct {\n        logic step;\n    } out;\n} step_timer_ports;\n```","x":-694,"y":1577,"width":251,"height":176,"color":"4"},
 		{"id":"8f33faad6a6e66cd","type":"text","text":"```systemverilog\nlfsr lfsr_unit\n```","x":-213,"y":1273,"width":196,"height":80,"color":"4"},
 		{"id":"099b1efb240865d5","type":"text","text":"```systemverilog\nstruct {\n    struct {\n        logic [8:0] rand_bits;\n    } out;\n} lfsr_ports;\n```","x":-280,"y":1465,"width":330,"height":176,"color":"4"},
 		{"id":"e9984c46cb50d16a","type":"text","text":"```systemverilog\nring_buffer ring_buffer_unit\n```","x":119,"y":1465,"width":313,"height":80,"color":"4"},
@@ -30,7 +28,6 @@
 		{"id":"92c079028976c782","type":"text","text":"```systemverilog\noutput logic DISPLAY_DCX\n```\n","x":880,"y":3269,"width":340,"height":80,"color":"4"},
 		{"id":"f998de704fde35ce","type":"text","text":"```systemverilog\nscore_display score_display_unit\n```","x":981,"y":1671,"width":356,"height":80,"color":"4"},
 		{"id":"9ae5b99d400b5a58","type":"text","text":"```systemverilog\nDisplay::Output display_output;\n```\n","x":187,"y":3309,"width":340,"height":80,"color":"4"},
-		{"id":"d951bafddb2d1d56","type":"text","text":"UNDEFINED","x":-1217,"y":2020,"width":250,"height":60},
 		{"id":"e60f976d470d4626","type":"text","text":"```systemverilog\nstruct {\n    audio_driver_p::Input in;\n    audio_driver_p::Output out;\n} audio_driver_ports;\n```","x":-1340,"y":1553,"width":336,"height":169,"color":"4"},
 		{"id":"3fc6ce53eed04bf5","type":"text","text":"```systemverilog\nAudio::Input audio_input;\n```","x":-1924,"y":1598,"width":291,"height":80,"color":"4"},
 		{"id":"ac77d0a3b359467e","type":"text","text":"```systemverilog\ninput logic CODEC_BCLK\n```\n","x":-2449,"y":1598,"width":340,"height":80,"color":"4"},
@@ -55,7 +52,10 @@
 		{"id":"deece8ca3da0a6f7","type":"text","text":"Used for the `.seq` port of all instantiated modules","x":-1633,"y":974,"width":250,"height":80,"color":"6"},
 		{"id":"85dc969098ff2df0","type":"text","text":"```systemverilog\ninput logic nRST\n```\n","x":-2473,"y":814,"width":340,"height":80,"color":"6"},
 		{"id":"a08942949188c46a","type":"text","text":"```systemverilog\ninput logic CLK_16MHz\n```\n","x":-2473,"y":974,"width":340,"height":80,"color":"6"},
-		{"id":"157e26efc4077d0c","type":"text","text":"```systemverilog\ninput logic [2:0] SW\n```\n","x":-2643,"y":1134,"width":340,"height":80,"color":"4"}
+		{"id":"157e26efc4077d0c","type":"text","text":"```systemverilog\ninput logic [4:0] SW\n```\n","x":-2880,"y":1214,"width":340,"height":80,"color":"4"},
+		{"id":"d9a591dda7c5bc04","x":-2930,"y":1890,"width":440,"height":80,"color":"4","type":"text","text":"```systemverilog\ndebounce #( .BIT_WIDTH(2) ) debounce_speed\n```"},
+		{"id":"7b5bfbabfc6c436a","type":"text","text":"```systemverilog\nstep_timer step_timer_unit\n```","x":-2140,"y":1780,"width":311,"height":80,"color":"4"},
+		{"id":"11a6c428826d8b23","type":"text","text":"```systemverilog\nstruct {\n    struct {\n        logic [1:0] speed;\n    } in;\n    struct {\n        logic step;\n    } out;\n} step_timer_ports;\n```","x":-1689,"y":1852,"width":314,"height":263,"color":"4"}
 	],
 	"edges":[
 		{"id":"7794603d1b878e37","fromNode":"a08942949188c46a","fromSide":"right","toNode":"d6cbf12d0f667395","toSide":"left","color":"6","label":".clk"},
@@ -68,7 +68,7 @@
 		{"id":"77a6dc9bfacc6180","fromNode":"92607cd4979e2a9e","fromSide":"bottom","toNode":"7f3523c07712630a","toSide":"top","color":"4","label":".clean"},
 		{"id":"2e8ae66e74d1bda4","fromNode":"e01fffb30d6f2844","fromSide":"top","toNode":"92607cd4979e2a9e","toSide":"bottom","color":"4","label":".noisy"},
 		{"id":"c8311846104edd3d","fromNode":"d6cbf12d0f667395","fromSide":"right","toNode":"deece8ca3da0a6f7","toSide":"left","toEnd":"none","color":"6"},
-		{"id":"014535e5d4babb37","fromNode":"157e26efc4077d0c","fromSide":"right","toNode":"e01fffb30d6f2844","toSide":"left","color":"4","label":"~"},
+		{"id":"014535e5d4babb37","fromNode":"157e26efc4077d0c","fromSide":"right","toNode":"e01fffb30d6f2844","toSide":"left","color":"4","label":"~{SW[0], SW[1], SW[2]}"},
 		{"id":"f9900ed134645e05","fromNode":"7218a3cba0756c30","fromSide":"right","toNode":"c64f374f76058189","toSide":"left","color":"4","label":".segments"},
 		{"id":"884fa04f840f3d51","fromNode":"7218a3cba0756c30","fromSide":"right","toNode":"5127d80c40484620","toSide":"left","color":"4","label":".select"},
 		{"id":"cabdf93554ce2238","fromNode":"9ae5b99d400b5a58","fromSide":"right","toNode":"c4751b871fea9540","toSide":"left","color":"4","label":".data_bus"},
@@ -79,7 +79,7 @@
 		{"id":"82c51c124d4fca75","fromNode":"9ae5b99d400b5a58","fromSide":"right","toNode":"d2052d1836bda9ef","toSide":"left","color":"4","label":".backlight"},
 		{"id":"3e535c703dbe01b1","fromNode":"185c24cbba877855","fromSide":"right","toNode":"3e9b212f3b962837","toSide":"left","color":"4","label":".i2c.scl"},
 		{"id":"5c7f811342b9d687","fromNode":"185c24cbba877855","fromSide":"right","toNode":"8520d1d4783d3a61","toSide":"left","color":"4","label":".codec.dac_in"},
-		{"id":"0f60da23455ea0a4","fromNode":"7b5bfbabfc6c436a","fromSide":"bottom","toNode":"11a6c428826d8b23","toSide":"top","color":"4","label":".step->.out.step"},
+		{"id":"0f60da23455ea0a4","fromNode":"7b5bfbabfc6c436a","fromSide":"right","toNode":"11a6c428826d8b23","toSide":"top","toEnd":"none","color":"4","label":".step->.out.step\n.speed<-.in.speed"},
 		{"id":"b4e5310291b92218","fromNode":"8f33faad6a6e66cd","fromSide":"bottom","toNode":"099b1efb240865d5","toSide":"top","color":"4","label":".rand_bits->.out.rand_bits"},
 		{"id":"1c0c37a63d8351a4","fromNode":"0764827467f21d0e","fromSide":"right","toNode":"b6cf05c6f8a45dd1","toSide":"left","color":"4","label":".in.joystick"},
 		{"id":"2b92c2fe9b25eb82","fromNode":"e33d7f05eee96216","fromSide":"top","toNode":"b6cf05c6f8a45dd1","toSide":"bottom","toEnd":"none","color":"4","label":".out->.in.map_out\n.in.in<-.out.map_in.in\n.in.rtile<-.out.map_in.rtile\n.in.write_enable<-.out.map_in.write_enable\n.in.wtile<-.out.map_in.wtile"},
@@ -87,9 +87,8 @@
 		{"id":"170342e249d93cd6","fromNode":"b6cf05c6f8a45dd1","fromSide":"right","toNode":"d59ec5baf752f0f3","toSide":"bottom","toEnd":"none","color":"4","label":".in->.in\n.out<-.out"},
 		{"id":"7c6f130cdedae791","fromNode":"3142ee3a242aa679","fromSide":"top","toNode":"e9984c46cb50d16a","toSide":"bottom","toEnd":"none","color":"4","label":".in->.in\n.out<-.out"},
 		{"id":"a8661a494e3d7ce3","fromNode":"e33d7f05eee96216","fromSide":"bottom","toNode":"2ffcaba706df3839","toSide":"top","toEnd":"none","color":"4","label":".in->.in\n.out<-.out"},
-		{"id":"c4551a9a04ee043e","fromNode":"11a6c428826d8b23","fromSide":"bottom","toNode":"b6cf05c6f8a45dd1","toSide":"top","color":"4","label":".out.step->.in.step"},
+		{"id":"c4551a9a04ee043e","fromNode":"11a6c428826d8b23","fromSide":"right","toNode":"b6cf05c6f8a45dd1","toSide":"top","color":"4","label":".out.step->.in.step"},
 		{"id":"dfd4f85629365c42","fromNode":"099b1efb240865d5","fromSide":"bottom","toNode":"b6cf05c6f8a45dd1","toSide":"top","color":"4","label":".out.rand_bits->.in.rand_bits"},
-		{"id":"c601bd85b7446eef","fromNode":"b6cf05c6f8a45dd1","fromSide":"top","toNode":"d951bafddb2d1d56","toSide":"right","label":".out.state.in_play\n"},
 		{"id":"755a2d9fece0b47d","fromNode":"80e00cb8d4c41ed6","fromSide":"right","toNode":"01ee6c168b30a14e","toSide":"left","toEnd":"none","color":"4","label":".in->.in\n.out<-.out"},
 		{"id":"9eefe6a423c01f5d","fromNode":"e04193814940af93","fromSide":"right","toNode":"92c18502eb2677c1","toSide":"left","toEnd":"none","color":"4","label":".in->.in\n.out<-.out"},
 		{"id":"54f133ea14157330","fromNode":"80e00cb8d4c41ed6","fromSide":"bottom","toNode":"e04193814940af93","toSide":"top","toEnd":"none","color":"4","label":".out.color->.in.color\n.in.point<-.out.point"},
@@ -119,6 +118,8 @@
 		{"id":"48eac7acb43f62f2","fromNode":"ac77d0a3b359467e","fromSide":"right","toNode":"3fc6ce53eed04bf5","toSide":"left","color":"4","label":".bit_clk"},
 		{"id":"43edd2bfed106599","fromNode":"bb40b6bbac4f426d","fromSide":"right","toNode":"1a7deca758e76310","toSide":"left","fromEnd":"arrow","color":"4","label":".sda"},
 		{"id":"7cd060d709690ea3","fromNode":"1a7deca758e76310","fromSide":"bottom","toNode":"e60f976d470d4626","toSide":"top","toEnd":"none","color":"4","label":".in->.in\n.out<-.out"},
-		{"id":"872b49f2831ffc45","fromNode":"b6cf05c6f8a45dd1","fromSide":"top","toNode":"e60f976d470d4626","toSide":"bottom","color":"4","label":".out.state.win_start->.in.win_start\n.out.state.lose_start->.in.lose_start"}
+		{"id":"872b49f2831ffc45","fromNode":"b6cf05c6f8a45dd1","fromSide":"top","toNode":"e60f976d470d4626","toSide":"bottom","color":"4","label":".out.state.win_start->.in.win_start\n.out.state.lose_start->.in.lose_start"},
+		{"id":"3ff05a91bc739814","fromNode":"157e26efc4077d0c","fromSide":"bottom","toNode":"d9a591dda7c5bc04","toSide":"top","color":"4","label":"~{SW[3], SW[4]}"},
+		{"id":"cc63aeaa22ede10a","fromNode":"d9a591dda7c5bc04","fromSide":"bottom","toNode":"11a6c428826d8b23","toSide":"left","color":"4","label":".in.speed"}
 	]
 }

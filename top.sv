@@ -16,7 +16,7 @@ module TOP(
         input logic CLK_16MHz,
         input logic nRST,
 
-        input logic [2:0] SW,
+        input logic [4:0] SW,
         input logic [5:1] DIRSW,
 
         output logic [7:0] SEGMENT,
@@ -92,15 +92,26 @@ module TOP(
 
     // implementation:
 
+
     // NOTE: Done
     struct {
+        struct {
+            logic [1:0] speed;
+        } in;
         struct {
             logic step;
         } out;
     } step_timer_ports;
 
+    debounce #( .BIT_WIDTH(2) ) debounce_speed (
+        .seq  (seq),
+        .noisy(~{SW[3], SW[4]}),
+        .clean(step_timer_ports.in.speed)
+    );
+
     step_timer step_timer_unit (
         .seq (seq),
+        .speed(step_timer_ports.in.speed),
         .step(step_timer_ports.out.step)
     );
 
