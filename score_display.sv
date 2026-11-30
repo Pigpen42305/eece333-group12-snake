@@ -75,15 +75,15 @@ module score_display (
     always_comb begin
         if (score >= 8'd20) begin
             tens = 5'd2;
-            ones = score - 8'd20;
+            ones = score[4:0] - 5'd20;
         end
         else if (score >= 8'd10) begin
             tens = 5'd1;
-            ones = score - 8'd10;
+            ones = score[4:0] - 5'd10;
         end
         else begin
             tens = 5'd0;
-            ones = score;
+            ones = score[4:0];
         end
     end
 endmodule
