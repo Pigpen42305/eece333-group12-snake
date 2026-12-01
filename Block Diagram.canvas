@@ -52,11 +52,12 @@
 		{"id":"1598729b2973dfc2","type":"text","text":"```systemverilog\ndebounce #( .BIT_WIDTH(1) ) debounce_baby\n```","x":-2930,"y":2115,"width":440,"height":80,"color":"4"},
 		{"id":"11a6c428826d8b23","type":"text","text":"```systemverilog\nstruct {\n    struct {\n        logic [1:0] speed;\n    } in;\n    struct {\n        logic step;\n    } out;\n} step_timer_ports;\n```","x":-1340,"y":1852,"width":314,"height":263,"color":"4"},
 		{"id":"7b5bfbabfc6c436a","type":"text","text":"```systemverilog\nstep_timer step_timer_unit\n```","x":-1970,"y":1772,"width":311,"height":80,"color":"4"},
-		{"id":"d9a591dda7c5bc04","x":-2377,"y":1944,"width":440,"height":80,"color":"4","type":"text","text":"```systemverilog\ndebounce #( .BIT_WIDTH(2) ) debounce_speed\n```"},
+		{"id":"d9a591dda7c5bc04","type":"text","text":"```systemverilog\ndebounce #( .BIT_WIDTH(2) ) debounce_speed\n```","x":-2377,"y":1944,"width":440,"height":80,"color":"4"},
 		{"id":"2f12b0047e0b6ea6","type":"text","text":"```systemverilog\nJoystick joystick_noisy;\n```","x":-1733,"y":2235,"width":283,"height":80,"color":"4"},
 		{"id":"90b89fd6e3e3ceb0","type":"text","text":"```systemverilog\ndebounce #( .BIT_WIDTH(5) ) debounce_joystick\n```","x":-1534,"y":2355,"width":460,"height":80,"color":"4"},
 		{"id":"e13dc94fd900e966","type":"text","text":"```systemverilog\ninput logic [4:0] DIRSW\n```\n","x":-1984,"y":2395,"width":340,"height":80,"color":"4"},
-		{"id":"0764827467f21d0e","type":"text","text":"```systemverilog\nJoystick joystick;\n```","x":-1224,"y":2195,"width":241,"height":80,"color":"4"}
+		{"id":"0764827467f21d0e","type":"text","text":"```systemverilog\nJoystick joystick;\n```","x":-1224,"y":2195,"width":241,"height":80,"color":"4"},
+		{"id":"5489ace6c96f74be","x":-3040,"y":2195,"width":50,"height":50,"type":"text","text":""}
 	],
 	"edges":[
 		{"id":"7794603d1b878e37","fromNode":"a08942949188c46a","fromSide":"right","toNode":"d6cbf12d0f667395","toSide":"left","color":"6","label":".clk"},
