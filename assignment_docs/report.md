@@ -253,6 +253,9 @@ While fallible, AI chatbots like Claude and ChatGPT do a good job of looking for
 ### Michael Pittman
 
 ### Keian Anthony
+This project was very complex with the challenges we set for ourselves. Working with Michael has challenged my understanding of what is possible with a hardware descriptive language like SystemVerilog. Throughout this project, we used a plethora of new syntax and verbage to write codeblocks and rewrite previously written code. For example, in lab 2 (7 segment display lab), we learned one method of doing a lookup table was a simple enum lookup which corresponded to 8 bits that turned on or off segments based on what value you were trying to light up. However, in our final project, we rewrote this module to separate the enum values to be clustered in a 'types.sv' file with other enums and other used variables. This helped with organization of the project, but added a layer of complexity with wiring and syntax.
+
+The hardest bug I had was a timing issue with the apple logic in the fsm. I kept trying to read a tile from our tile_map, and do combinational logic with an apple tile to do a validation check to make sure I could place it in that spot (all in the same clock cycle). I had help from AI finding this bug once the logic wasn't working as I intended. One way I could have done this would have been to write a testbench for every function in the fsm, but due to time limitations this simply wasn't feasible. This was fixed by making an intermediate state between reading the tile and combinational logic for tile validation. This allowed the logic to happen over 2 clock cycles instead of 1 and fixed the timing issue.
 
 ## Contributions
 
