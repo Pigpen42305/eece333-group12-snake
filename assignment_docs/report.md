@@ -259,6 +259,11 @@ While fallible, AI chatbots like Claude and ChatGPT do a good job of looking for
 ### Michael's Contributions
 
 ### Keian's Contributions
+- binary_to_7seg.sv (first draft)
+- lfsr.sv
+- score_display.sv
+- snake_fsm.sv
+- step_timer.sv
 
 ### ChatGPT's contributions
 
