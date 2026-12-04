@@ -57,7 +57,7 @@
 		{"id":"90b89fd6e3e3ceb0","type":"text","text":"```systemverilog\ndebounce #( .BIT_WIDTH(5) ) debounce_joystick\n```","x":-1534,"y":2355,"width":460,"height":80,"color":"4"},
 		{"id":"e13dc94fd900e966","type":"text","text":"```systemverilog\ninput logic [4:0] DIRSW\n```\n","x":-1984,"y":2395,"width":340,"height":80,"color":"4"},
 		{"id":"0764827467f21d0e","type":"text","text":"```systemverilog\nJoystick joystick;\n```","x":-1224,"y":2195,"width":241,"height":80,"color":"4"},
-		{"id":"5489ace6c96f74be","x":-3040,"y":2195,"width":50,"height":50,"type":"text","text":""}
+		{"id":"5489ace6c96f74be","type":"text","text":"","x":-3040,"y":2195,"width":50,"height":50}
 	],
 	"edges":[
 		{"id":"7794603d1b878e37","fromNode":"a08942949188c46a","fromSide":"right","toNode":"d6cbf12d0f667395","toSide":"left","color":"6","label":".clk"},

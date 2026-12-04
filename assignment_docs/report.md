@@ -19,7 +19,7 @@ In our implementation:
   - If the snake's head would step onto the snake's body, then the player loses.
   - If the snake's head steps onto an apple, the snake grows, the player scores, and the apple is relocated.
     - If the player's score is greater than or equal to the target score, then the player wins.
-- There are sounds for wins and losses.
+- There are sounds for wins and losses which depends on the current state of the FSM.
 - Sound can be adjusted by switches 0, 1, and 2:
   - Switches 0 and 1 are the volume:
     - ```systemverilog
@@ -46,10 +46,11 @@ In our implementation:
   - When on: The winning score is 10.
   - During the game:
     - Winning can only happen when an apple is eaten.
-    - If baby mode is enabled mid-game, then the earliest the player can win is when eating the next apple.
+    - If baby mode is enabled mid-game, and the score is >= 10, then the earliest the player can win is when eating the next apple.
 - The player controls the snake using the joystick.
   - The snake holds it's heading.
-  - The snake may turn left or right (relative to it's current heading)
+  - The snake may turn left, right, or forward (relative to it's current heading).
+  - There is defensive programing to protect the player from moving backwards into their own body.
   - The center input is used to start the game, or restart the game from a win or loss.
   - SLIGHT BUG: The player can set the initial heading of the snake from the start screen (up, right (default), or down).
 - The apple is always relocated to a valid and open space:
@@ -64,7 +65,7 @@ This block diagram was used for debugging and feature planning. It includes both
 
 ## State Machine
 
-![state machine](./TODO.png)
+![state machine](./FSM.jpg)
 
 ## Design Description
 
@@ -86,12 +87,14 @@ Additionally, Lattice Diamond failed to properly resolve include order. This pro
 
 ### step_timer.sv
 
+- Main structure taken from Lab 2 (7 seg lab).
 - Implements the `step_timer` module.
 - Associated with the `step_timer_ports` net structure.
 - Drives the FSM's step input, which drives the snake.
 
 ### lfsr.sv
 
+- Main logic and what bits to XOR acquired from [LFSR wikipedia page](https://en.wikipedia.org/wiki/Linear-feedback_shift_register) (uses Fibonacci LFSR).
 - Implements the `lfsr` module.
 - Associated with the `lfsr_ports` net structure.
 - Drives the FSM's `rand_bits` input, which drives the apple placement.
@@ -134,6 +137,8 @@ Additionally, Lattice Diamond failed to properly resolve include order. This pro
 #### snake_fsm.sv
 
 - Implements the core logic of the snake game.
+- You can view the changes and iterations [here](https://github.com/Pigpen42305/eece333-group12-snake/blame/main/snake_fsm.sv).
+- Initial structure taken from lab 3 (traffic fsm lab).
 
 ### audio_driver.sv
 
@@ -144,12 +149,14 @@ Additionally, Lattice Diamond failed to properly resolve include order. This pro
 
 ### message_rom.sv
 
+- Structure taken from lab 5 (LCD graphics lab).
 - Implements the `message_rom` module.
 - Associated with the `message_rom_ports` net structure.
 - Drives the game's win and lose screens.
 
 ### score_display.sv
 
+- Structure taken from lab 2 (7 seg lab).
 - Implements the `score_display` module.
 - Associated with the `score_display_ports` net structure.
 - Drives the 7-segment displays.
@@ -262,12 +269,17 @@ The hardest bug I had was a timing issue with the apple logic in the fsm. I kept
 ### Michael's Contributions
 
 ### Keian's Contributions
+
 - binary_to_7seg.sv (first draft)
 - lfsr.sv
+- message_rom.sv
 - score_display.sv
 - snake_fsm.sv
 - step_timer.sv
 
 ### ChatGPT's contributions
+
+- Error checking while writing files to protect us from synthesis errors.
+  - Very useful for locating potential timing issues when writing the FSM so I (Keian) could write additional required states to circumvent these issues. One such bug is described in the 'what I learned' section.
 
 ## Source Code
