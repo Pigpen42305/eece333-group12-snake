@@ -3,7 +3,7 @@
 **Contributors:**
 - Michael Pittman
 - Keian Anthony
-- ChatGPT (See [ChatGPT's contributions](#ChatGPT's%20contributions) )
+- ChatGPT (See [ChatGPT's contributions](#chatgpts-contributions))
 
 ## Overview
 
